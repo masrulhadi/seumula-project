@@ -16,8 +16,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { supabase } from "../lib/supabase";
 
+type KopiId = number | string;
+
 type Kopi = {
-  id: string;
+  id: KopiId;
   nama: string;
   asal_daerah: string;
   harga: number;
@@ -66,7 +68,7 @@ export default function Index() {
   const [nama, setNama] = useState("");
   const [asalDaerah, setAsalDaerah] = useState("");
   const [harga, setHarga] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<KopiId | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -186,7 +188,7 @@ export default function Index() {
     setSaving(false);
   }
 
-  async function hapus(id: string, namaKopi: string) {
+  async function hapus(id: KopiId, namaKopi: string) {
     setPesanError(null);
     setPesanInfo(null);
 
