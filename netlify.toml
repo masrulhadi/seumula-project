@@ -1,0 +1,9 @@
+[build]
+  command = "npx expo export -p web"
+  publish = "dist"
+
+# SPA fallback: semua route diarahkan ke index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

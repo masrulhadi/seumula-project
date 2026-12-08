@@ -1,56 +1,131 @@
-# Welcome to your Expo app 👋
+# Seumula Project
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi mobile + web [Expo](https://expo.dev) (SDK 58) dengan Expo Router, Supabase, dan deploy ke Vercel. Berisi latihan CRUD **Katalog Kopi Aceh**.
 
-## Get started
+## Stack
 
-1. Install dependencies
+- Expo SDK 58 + React Native 0.88 + Expo Router
+- TypeScript (strict)
+- Supabase (`@supabase/supabase-js`) — tabel `public.kopi`
+- Web export (`output: "single"`) + Vercel, dengan cadangan Netlify
 
-   ```bash
-   npm install
-   ```
+## Setup lokal untuk tim
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Prasyarat: Node.js 22+ (disarankan 26 LTS), npm, dan akses ke repo.
 
 ```bash
-npm run reset-project
+# 1. Clone repo
+git clone https://github.com/masrulhadi/seumula-project.git
+cd seumula-project
+
+# 2. Install dependencies
+npm install
+
+# 3. Siapkan environment variables
+cp .env.example .env.local
+# lalu isi EXPO_PUBLIC_SUPABASE_URL dan
+# EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY dari dashboard Supabase
+# (Project Settings > API)
+
+# 4. Jalankan aplikasi
+npm start        # pilih platform di terminal
+npm run web      # langsung browser
+npm run android  # emulator/device Android
+npm run ios      # simulator iOS (macOS)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Nilai kunci Supabase bisa diminta ke maintainer repo. **Jangan commit `.env.local`** — file itu sudah diabaikan Git.
 
-### Other setup steps
+### Menyiapkan database Supabase
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Buka **Supabase Dashboard > SQL Editor**, lalu jalankan isi [`supabase/schema.sql`](./supabase/schema.sql). File itu membuat:
 
-## Learn more
+- tabel `public.kopi` (`id`, `nama`, `asal_daerah`, `harga`, `created_at`)
+- Row Level Security + 4 policy `select`/`insert`/`update`/`delete` untuk role `anon`
+- `grant` akses tabel ke `anon`
+- 3 data awal kopi Aceh (aman dijalankan berulang)
 
-To learn more about developing your project with Expo, look at the following resources:
+> Policy `anon` hanya untuk latihan. Untuk produksi, gunakan autentikasi dan policy berbasis user.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Alur kerja Git (wajib)
 
-## Join the community
+`main` adalah branch rilis dan **dilindungi**. Jangan push langsung ke `main`.
 
-Join our community of developers creating universal apps.
+```bash
+# Selalu mulai dari main yang terbaru
+git checkout main
+git pull origin main
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+# Buat feature branch
+git checkout -b feat/nama-fitur     # contoh: feat/tambah-filter-kopi
+
+# Kerjakan perubahan, lalu commit
+git add .
+git commit -m "feat: tambah filter asal daerah"
+
+# Push branch dan buka Pull Request ke main
+git push -u origin feat/nama-fitur
+```
+
+Aturan singkat:
+
+1. Satu fitur/perbaikan = satu branch = satu PR.
+2. PR minimal di-review 1 anggota tim sebelum merge ke `main`.
+3. Jangan pernah commit `.env.local`, kunci rahasia, atau folder `dist/`.
+4. Sebelum membuka PR, jalankan `npm run lint` dan `npm run typecheck`.
+5. Selesaikan konflik dengan `main` di branch sendiri (`git rebase main` atau `git merge main`), bukan di `main`.
+
+## Scripts
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm start` | Start Expo dev server |
+| `npm run web` | Start di browser |
+| `npm run android` / `npm run ios` | Start di platform native |
+| `npm run lint` | ESLint (`eslint-config-expo`) |
+| `npm run typecheck` | Cek TypeScript (`tsc --noEmit`) |
+| `npm run doctor` | Diagnosa dependency & config Expo |
+| `npm run build:web` | Export web ke `dist/` |
+
+## Struktur
+
+```text
+src/
+  app/            # route Expo Router (file = screen, _layout.tsx = navigator)
+    index.tsx     # layar CRUD Katalog Kopi Aceh
+  lib/
+    supabase.ts   # client Supabase + validasi env
+supabase/
+  schema.sql      # skema tabel, RLS, policy, grant, seed
+public/
+  _redirects      # fallback SPA untuk Netlify
+assets/           # ikon, splash, gambar
+app.json          # konfigurasi Expo (web output: single)
+vercel.json       # konfigurasi deploy Vercel
+netlify.toml      # konfigurasi deploy cadangan Netlify
+```
+
+Konfigurasi native diatur di `app.json` (Continuous Native Generation). Jangan edit `ios/` atau `android/` secara manual.
+
+## Deploy
+
+### Vercel (utama)
+
+`vercel.json` menjalankan `npx expo export -p web`, memakai `dist/` sebagai output, dan rewrite semua route ke `/index.html` (SPA). Tambahkan environment variable Supabase yang sama di project Vercel, lalu:
+
+```bash
+npx expo export -p web
+vercel deploy
+```
+
+### Netlify (cadangan)
+
+`netlify.toml` dan `public/_redirects` menyediakan build command, publish directory, dan fallback SPA yang setara. Hubungkan repo ke Netlify dan tambahkan environment variable Supabase yang sama.
+
+## Menambah library native
+
+```bash
+npx expo install <package>
+```
+
+Setelah menambah library dengan kode native, buat development build ulang (`npx expo run:android`, `npx expo run:ios`, atau `eas build --profile development`) karena Expo Go hanya memuat modul bawaan.
