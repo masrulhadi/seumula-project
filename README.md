@@ -49,7 +49,9 @@ Buka **Supabase Dashboard > SQL Editor**, lalu jalankan isi [`supabase/schema.sq
 
 ## Alur kerja Git (wajib)
 
-`main` adalah branch rilis dan **dilindungi**. Jangan push langsung ke `main`.
+`main` adalah branch rilis dan **dilindungi** (branch protection + CI). Jangan push langsung ke `main`; semua perubahan masuk lewat Pull Request.
+
+Sebelum PR di-merge, CI (`.github/workflows/ci.yml`) otomatis menjalankan `npm run typecheck` dan `npm run lint`. Kedua check harus hijau, dan PR butuh minimal 1 approval.
 
 ```bash
 # Selalu mulai dari main yang terbaru
@@ -74,6 +76,42 @@ Aturan singkat:
 3. Jangan pernah commit `.env.local`, kunci rahasia, atau folder `dist/`.
 4. Sebelum membuka PR, jalankan `npm run lint` dan `npm run typecheck`.
 5. Selesaikan konflik dengan `main` di branch sendiri (`git rebase main` atau `git merge main`), bukan di `main`.
+
+## Akses untuk tim (GitHub, Vercel, Supabase)
+
+Project ini melibatkan 3 sistem; masing-masing perlu dibuka untuk tim:
+
+| Sistem | Isi | Yang perlu dibuka |
+| --- | --- | --- |
+| **GitHub** (`masrulhadi/seumula-project`) | Source of truth, semua kode | Kolaborator + review PR ke `main` |
+| **Vercel** | Deploy production + preview + env var | Anggota tim (tergantung plan, lihat di bawah) |
+| **Supabase** | Tabel `public.kopi`, RLS, seed | Anggota untuk kelola DB & jalankan `schema.sql` |
+
+### Per-developer (setiap anggota)
+
+```bash
+git clone https://github.com/masrulhadi/seumula-project.git
+cd seumula-project
+npm install
+cp .env.example .env.local   # isi 2 EXPO_PUBLIC_* (nilai publik, sama untuk semua)
+npm start
+```
+
+Nilai `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` bersifat **publik** (key publishable), jadi boleh sama untuk semua orang. Yang rahasia (jangan di-commit) hanya `.env.local`.
+
+### Catatan plan Vercel (penting)
+
+Team Vercel saat ini pakai **plan Hobby** yang bersifat *personal* — fitur kolaborasi tim (RBAC, komentar, banyak deployer) tidak tersedia. Artinya:
+
+- **Model sederhana (tetap gratis/Hobby):** hanya owner yang mengelola project Vercel (env, domain, log). Anggota lain cukup `git push` ke `main` (auto-deploy) — tidak perlu akses Vercel. Ini cukup untuk tim yang workflow-nya murni via Git.
+- **Model penuh (upgrade ke Pro):** upgrade team Vercel ke Pro, lalu undang 4 anggota. *Viewer seats* gratis (read-only: lihat deploy, log, komentar preview); *deployer seats* $20/bulan per orang. Pro juga membuka RBAC + komentar.
+
+Sampai upgrade, hanya owner yang sebaiknya menambah/mengubah environment variable di Vercel.
+
+### Supabase
+
+- Untuk **memakai** app: semua developer cukup pakai key publik di `.env.local`, tidak perlu login Supabase.
+- Untuk **mengelola** (terapkan `supabase/schema.sql`, lihat/sunting data, atur RLS): undang anggota lewat dashboard Supabase (Settings → Access / workspace members). `supabase/schema.sql` adalah satu sumber skema; semua member menerapkan yang sama.
 
 ## Scripts
 
