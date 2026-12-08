@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -74,6 +74,7 @@ export default function Index() {
   const [saving, setSaving] = useState(false);
   const [pesanError, setPesanError] = useState<string | null>(null);
   const [pesanInfo, setPesanInfo] = useState<string | null>(null);
+  const [kataKunci, setKataKunci] = useState("");
 
   const fetchKopi = useCallback(async () => {
     const { data, error } = await supabase
@@ -128,6 +129,19 @@ export default function Index() {
       aktif = false;
     };
   }, [fetchKopi]);
+
+  const kunci = kataKunci.trim().toLocaleLowerCase("id-ID");
+  const daftarTersaring = useMemo(
+    () =>
+      kunci
+        ? daftarKopi.filter((item) =>
+            `${item.nama} ${item.asal_daerah}`
+              .toLocaleLowerCase("id-ID")
+              .includes(kunci),
+          )
+        : daftarKopi,
+    [daftarKopi, kunci],
+  );
 
   function resetForm() {
     setNama("");
@@ -335,9 +349,26 @@ export default function Index() {
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Daftar Kopi</Text>
-          <Text style={styles.sectionCount}>{daftarKopi.length} item</Text>
+          <View>
+            <Text style={styles.sectionTitle}>Daftar Kopi</Text>
+            <Text style={styles.sectionCount}>
+              {daftarTersaring.length} dari {daftarKopi.length} item
+            </Text>
+          </View>
         </View>
+
+        <TextInput
+          style={styles.input}
+          value={kataKunci}
+          onChangeText={setKataKunci}
+          placeholder="Cari nama atau asal daerah…"
+          placeholderTextColor="#A69687"
+          autoCapitalize="none"
+          autoCorrect={false}
+          clearButtonMode="while-editing"
+          returnKeyType="search"
+          accessibilityLabel="Cari kopi"
+        />
 
         {loading ? (
           <View style={styles.loadingRow}>
@@ -351,9 +382,16 @@ export default function Index() {
               Tambahkan kopi pertama lewat formulir di atas.
             </Text>
           </View>
+        ) : daftarTersaring.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>Tidak ada hasil</Text>
+            <Text style={styles.emptyText}>
+              Tidak ada kopi yang cocok dengan “{kataKunci}”.
+            </Text>
+          </View>
         ) : (
           <View style={styles.list}>
-            {daftarKopi.map((item) => (
+            {daftarTersaring.map((item) => (
               <View key={item.id} style={styles.itemCard}>
                 <View style={styles.itemHeader}>
                   <View style={styles.itemTitleWrap}>
