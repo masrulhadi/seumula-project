@@ -114,6 +114,8 @@ create index if not exists idx_care_schedules_due    on public.care_schedules (n
 create index if not exists idx_care_logs_plant_time  on public.care_logs (user_plant_id, logged_at desc);
 create index if not exists idx_posts_created         on public.community_posts (created_at desc);
 create index if not exists idx_comments_post_time    on public.post_comments (post_id, created_at);
+create unique index if not exists plant_catalog_common_name_key
+  on public.plant_catalog (common_name);
 
 -- ---------------------------------------------------------------------
 -- 2. PROFIL OTOMATIS SAAT REGISTRASI
