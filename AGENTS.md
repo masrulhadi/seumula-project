@@ -23,6 +23,17 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
+## Cross-platform (Windows + Linux/macOS)
+
+This team uses both Windows and Linux/macOS. Keep everything cross-platform:
+
+- Set up env with `npm run setup` (never `cp .env.example .env.local` in docs or scripts).
+- Do not add OS-specific shell commands (`cp`, `rm`, `export`, `chmod`) to `package.json`; write a Node script in `scripts/` instead.
+- Line endings are LF via `.gitattributes`. Never normalize them by hand.
+- Use `/` in paths (or the `@/` alias), never Windows `\`.
+- Run `npm run check` and `npm run build:web` before declaring done. CI also runs `windows-checks`.
+- Setup/troubleshooting per OS: `docs/SETUP.md`.
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
