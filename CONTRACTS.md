@@ -46,6 +46,7 @@ Anggota 1 membuat **stub kosong** semua fungsi ini di PR fondasi (Hari 1) agar t
 | `createDefaultSchedules(userPlantId, catalogId \| null)` di `services/care.ts` | 2 | 1 (setelah tanaman dibuat) |
 | `cancelPlantNotifications(userPlantId)` di `services/notifications.ts` | 2 | 1 (saat tanaman dihapus) |
 | `syncNotifications()` di `services/notifications.ts` | 2 | 1 (di layout setelah login) |
+| `listCatalog(query?)` dan `getCatalogItem(id)` di `services/catalog.ts` | 4 | 1 (`/plant/new` prefill), 4 |
 | `uploadImage(bucket, uri): Promise<string>` di `lib/upload.ts` | 1 | 1, 3, 5 |
 | `<PostCard post />` di `components/post/` | 3 | 3, 5 (profil publik) |
 | `<PlantJournal plantId />` di `components/journal/` | 5 | 1 (disematkan di `/plant/[id]`) |

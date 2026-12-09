@@ -88,8 +88,10 @@ Tabel lama `public.kopi` tidak dipakai lagi. Jika database masih menyimpannya,
 hapus lewat baris `drop table` yang tersedia (dikomentari) di bagian atas
 `schema.sql`.
 
-Data katalog awal (15 tanaman) akan ditambahkan lewat `supabase/seed.sql`
-oleh Anggota 4 sesuai `docs/features/04-encyclopedia.md`.
+Data katalog awal (15 tanaman) sudah tersedia di `supabase/seed.sql`. Jalankan
+berkas itu sekali di Supabase SQL Editor agar tab Ensiklopedia terisi. Daftar
+tanaman dan panduan perawatannya mengikuti `docs/features/04-encyclopedia.md`.
+Seed aman dijalankan berulang karena memakai indeks unik `common_name`.
 
 ## Scripts
 

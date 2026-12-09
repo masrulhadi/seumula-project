@@ -12,12 +12,14 @@ import {
 } from "react-native";
 
 import { colors, radius, spacing } from "./theme";
+import type { IconName } from "./theme";
 
 type InputProps = TextInputProps & {
   label?: string;
   hint?: string;
   error?: string | null;
   isPassword?: boolean;
+  leftIcon?: IconName;
   containerStyle?: StyleProp<ViewStyle>;
 };
 
@@ -26,6 +28,7 @@ export function Input({
   hint,
   error,
   isPassword = false,
+  leftIcon,
   containerStyle,
   style,
   editable = true,
@@ -37,12 +40,20 @@ export function Input({
     <View style={[styles.container, containerStyle]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={[styles.field, error ? styles.fieldError : null]}>
+        {leftIcon ? (
+          <Ionicons
+            name={leftIcon}
+            size={18}
+            color={colors.textSubtle}
+            style={styles.leftIcon}
+          />
+        ) : null}
         <TextInput
           {...rest}
           editable={editable}
           secureTextEntry={isPassword ? !passwordVisible : rest.secureTextEntry}
           placeholderTextColor={colors.textSubtle}
-          style={[styles.input, style]}
+          style={[styles.input, leftIcon ? styles.inputWithIcon : null, style]}
         />
         {isPassword ? (
           <Pressable
@@ -102,6 +113,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     fontSize: 16,
     color: colors.text,
+  },
+  inputWithIcon: {
+    paddingLeft: spacing.sm,
+  },
+  leftIcon: {
+    marginLeft: spacing.lg,
   },
   toggle: {
     paddingHorizontal: spacing.lg,
