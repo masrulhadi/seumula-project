@@ -26,6 +26,7 @@ import { confirmAction } from "@/lib/confirm";
 import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { deletePlant, getPlant } from "@/services/plants";
+import { useAuthStore } from "@/stores/auth";
 import type { UserPlant } from "@/types/database";
 
 const LOCATION_LABEL: Record<string, string> = {
@@ -42,6 +43,8 @@ export default function PlantDetailScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const viewerId = useAuthStore((state) => state.session?.user.id);
+  const isOwner = Boolean(viewerId && plant && plant.user_id === viewerId);
 
   const loadPlant = useCallback(() => {
     if (!plantId) {
@@ -181,22 +184,24 @@ export default function PlantDetailScreen() {
             ) : null}
           </Card>
 
-          <View style={styles.actions}>
-            <Button
-              title="Ubah tanaman"
-              variant="secondary"
-              onPress={() => router.push(`/plant/${plant.id}/edit`)}
-              style={styles.actionButton}
-            />
-            <Button
-              title="Hapus"
-              variant="danger"
-              onPress={() => void handleDelete()}
-              loading={isDeleting}
-              disabled={isDeleting}
-              style={styles.actionButton}
-            />
-          </View>
+          {isOwner ? (
+            <View style={styles.actions}>
+              <Button
+                title="Ubah tanaman"
+                variant="secondary"
+                onPress={() => router.push(`/plant/${plant.id}/edit`)}
+                style={styles.actionButton}
+              />
+              <Button
+                title="Hapus"
+                variant="danger"
+                onPress={() => void handleDelete()}
+                loading={isDeleting}
+                disabled={isDeleting}
+                style={styles.actionButton}
+              />
+            </View>
+          ) : null}
 
           {plant.catalog_id ? (
             <Button
@@ -206,11 +211,15 @@ export default function PlantDetailScreen() {
             />
           ) : null}
 
-          <CareScheduleEditor plantId={plant.id} />
+          {isOwner ? (
+            <>
+              <CareScheduleEditor plantId={plant.id} />
 
-          <View style={styles.journal}>
-            <PlantJournal plantId={plant.id} />
-          </View>
+              <View style={styles.journal}>
+                <PlantJournal plantId={plant.id} />
+              </View>
+            </>
+          ) : null}
         </View>
       ) : null}
     </Screen>

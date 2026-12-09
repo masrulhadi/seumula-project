@@ -51,6 +51,8 @@ Anggota 1 membuat **stub kosong** semua fungsi ini di PR fondasi (Hari 1) agar t
 | `uploadImage(bucket, uri): Promise<string>` di `lib/upload.ts` | 1 | 1, 3, 5 |
 | `<PostCard post />` di `components/post/` | 3 | 3, 5 (profil publik) |
 | `getPost(id)` dan `listPostsByUser(userId, limit?)` di `services/posts.ts` | 3 | 5 (detail & profil publik) |
+| `listPlantsByUser(userId)` di `services/plants.ts` | 1 | 5 (profil publik) |
+| `<PlantCard plant onPress />` di `components/plant/` | 1 | 1, 5 (profil publik) |
 | `<PlantJournal plantId />` di `components/journal/` | 5 | 1 (disematkan di `/plant/[id]`) |
 | `signOut()` di `stores/auth.ts` | 1 | 5 (tombol di profil) |
 

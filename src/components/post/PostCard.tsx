@@ -14,6 +14,7 @@ export type PostCardPost = PostWithMeta;
 type PostCardProps = {
   post: PostWithMeta;
   onPress?: () => void;
+  onPressAuthor?: () => void;
   onToggleLike?: () => void;
   onDelete?: () => void;
   canDelete?: boolean;
@@ -23,6 +24,7 @@ type PostCardProps = {
 export function PostCard({
   post,
   onPress,
+  onPressAuthor,
   onToggleLike,
   onDelete,
   canDelete = false,
@@ -41,17 +43,35 @@ export function PostCard({
       style={({ pressed }) => [styles.card, pressed && onPress && styles.pressed]}
     >
       <View style={styles.header}>
-        <Avatar
-          uri={post.author?.avatar_url}
-          name={post.author?.username}
-          size={38}
-        />
-        <View style={styles.author}>
-          <Text style={styles.username} numberOfLines={1}>
-            @{post.author?.username ?? "pengguna"}
-          </Text>
-          <Text style={styles.time}>{relativeTime(post.created_at)}</Text>
-        </View>
+        <Pressable
+          accessibilityRole={onPressAuthor ? "button" : undefined}
+          accessibilityLabel={
+            onPressAuthor
+              ? `Buka profil ${post.author?.username ?? "pengguna"}`
+              : undefined
+          }
+          disabled={!onPressAuthor}
+          onPress={(event) => {
+            event.stopPropagation();
+            onPressAuthor?.();
+          }}
+          style={({ pressed }) => [
+            styles.authorButton,
+            pressed && onPressAuthor && styles.pressed,
+          ]}
+        >
+          <Avatar
+            uri={post.author?.avatar_url}
+            name={post.author?.username}
+            size={38}
+          />
+          <View style={styles.author}>
+            <Text style={styles.username} numberOfLines={1}>
+              @{post.author?.username ?? "pengguna"}
+            </Text>
+            <Text style={styles.time}>{relativeTime(post.created_at)}</Text>
+          </View>
+        </Pressable>
         <Badge
           label={label}
           tone={
@@ -157,6 +177,12 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  authorButton: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,

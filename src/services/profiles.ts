@@ -1,0 +1,83 @@
+import { supabase } from "@/lib/supabase";
+import type { Profile, TableUpdate } from "@/types/database";
+
+async function currentUserId(): Promise<string> {
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    throw new Error("Kamu harus masuk dulu untuk membuka profil.");
+  }
+
+  return user.id;
+}
+
+export async function getProfile(id: string): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error("Gagal memuat profil.");
+  }
+
+  return data;
+}
+
+export async function getMyProfile(): Promise<Profile> {
+  const userId = await currentUserId();
+  const profile = await getProfile(userId);
+
+  if (!profile) {
+    throw new Error("Profil belum siap. Coba masuk ulang.");
+  }
+
+  return profile;
+}
+
+export async function updateProfile(input: {
+  username?: string;
+  avatar_url?: string | null;
+}): Promise<Profile> {
+  const userId = await currentUserId();
+  const patch: TableUpdate<"profiles"> = {};
+
+  if (input.username !== undefined) {
+    patch.username = input.username.trim();
+  }
+
+  if (input.avatar_url !== undefined) {
+    patch.avatar_url = input.avatar_url;
+  }
+
+  if (Object.keys(patch).length === 0) {
+    return getMyProfile();
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update(patch)
+    .eq("id", userId)
+    .select()
+    .single();
+
+  if (error) {
+    if (error.code === "23505") {
+      throw new Error("Username sudah dipakai. Pilih yang lain.");
+    }
+    throw new Error("Gagal menyimpan profil. Coba lagi.");
+  }
+
+  if (patch.username) {
+    // Sinkronkan metadata auth agar layar lain yang membacanya tetap konsisten.
+    await supabase.auth.updateUser({
+      data: { username: data.username },
+    });
+  }
+
+  return data;
+}
