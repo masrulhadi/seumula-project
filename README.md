@@ -116,9 +116,12 @@ stub rute dan fungsi lintas anggota. Fitur lain diisi pemiliknya lewat PR
 masing-masing.
 
 Setelah `git pull`, jalankan `npm install` lagi bila `package.json` berubah.
-Dependensi fondasi yang ditambahkan: `zustand`, `@react-native-async-storage/
-async-storage`, `react-native-url-polyfill`, `@expo/vector-icons`, dan
-`expo-image-picker`.
+Dependensi inti yang ditambahkan: `zustand`, `@react-native-async-storage/
+async-storage`, `react-native-url-polyfill`, `@expo/vector-icons`,
+`expo-image-picker`, dan `expo-notifications` (pengingat lokal).
+
+Catatan: `expo-notifications` hanya aktif di iOS/Android. Di web layar Tugas
+Hari Ini tetap berjalan tanpa notifikasi.
 
 ```text
 src/
