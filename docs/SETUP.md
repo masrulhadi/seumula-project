@@ -128,6 +128,21 @@ Anggota lain tidak perlu menjalankan ulang skema; cukup memakai nilai
 `EXPO_PUBLIC_*` yang sama. Untuk mengelola database, minta akses dashboard
 ke maintainer.
 
+### Mengundang anggota ke Supabase
+
+1. Buka **Supabase Dashboard > Organization > Team** (atau pengaturan
+   organisasi), lalu pilih **Invite**.
+2. Masukkan **email akun Supabase** anggota (bukan username GitHub).
+3. Pilih role **Developer** untuk anggota yang perlu SQL Editor, database,
+   Auth, atau Storage. Role ini tidak bisa mengubah pengaturan project dan
+   billing.
+4. Kirim undangan; tautan berlaku **24 jam**. Minta anggota segera menerima.
+5. Setelah diterima, pastikan project `sttccgcwkrkfgothpygo` terlihat.
+
+Role *Read-only* dan *No-access* hanya tersedia di plan Team/Enterprise.
+Jangan membagikan **service_role key**; aplikasi hanya memakai
+publishable/anon key di `.env.local`.
+
 ## 6. Menjalankan aplikasi
 
 ```bash
