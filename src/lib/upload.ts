@@ -19,8 +19,7 @@ function extensionFromUri(uri: string): string {
   return extension in MIME_TYPES ? extension : "jpg";
 }
 
-async function readFile(uri: string): Promise<ArrayBuffer> {
-  // expo-file-system tidak mendukung web; di web ambil blob dari object URL.
+async function readFile(uri: string): Promise<ArrayBuffer> {  // expo-file-system tidak mendukung web; di web ambil blob dari object URL.
   if (Platform.OS === "web") {
     const response = await fetch(uri);
     return response.arrayBuffer();
@@ -73,4 +72,9 @@ export async function uploadImage(
 
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
+}
+
+/** True jika foto sudah berupa URL Supabase (bukan file lokal yang perlu diunggah). */
+export function isRemoteImage(uri: string | null | undefined): boolean {
+  return Boolean(uri && /^https?:\/\//i.test(uri));
 }
