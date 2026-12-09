@@ -70,7 +70,9 @@ Navigasi antar fitur memakai rute di atas, misalnya `router.push('/post/' + id)`
 - **Unggah foto:** `uploadImage` menyimpan ke `<user_id>/<timestamp>.jpg` di bucket (`plant-photos` atau `avatars`) dan mengembalikan URL publik. Kualitas gambar diatur lewat opsi `quality` pada `expo-image-picker`.
 - **Penamaan:** komponen `PascalCase.tsx`, service dan store `camelCase.ts`, identifier Inggris, teks UI Indonesia.
 - **Notifikasi:** bungkus dengan `Platform.OS !== 'web'`.
-- **Env:** `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` di `.env.local` (tidak di-commit), nama variabel saja di `.env.example`.
+- **Env:** `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` di `.env.local` (tidak di-commit), nama variabel saja di `.env.example`. Setup memakai `npm run setup` agar jalan di Windows juga.
+- **Lintas OS:** tim memakai Windows dan Linux/macOS. Jangan menambah perintah shell khusus OS (`cp`, `rm`, `export`, `chmod`) ke `package.json`; buat Node script di `scripts/`. Line ending LF diatur `.gitattributes`, jangan normalisasi manual. Path di kode selalu memakai `/` atau alias `@/…`.
+- **CI:** `lint` + `typecheck` di Ubuntu dan `windows-checks` (lint + typecheck) di Windows. Semua wajib hijau sebelum merge.
 
 ## 6b. Isi PR fondasi Hari 1 (Anggota 1)
-`schema.sql` dijalankan di Supabase, `src/lib/supabase.ts`, `src/lib/upload.ts`, `src/types/database.ts`, komponen UI dasar (Button, Input, Card, Avatar, EmptyState, LoadingView, ErrorView), navigasi tab kosong dengan lima tab, auth store, semua stub di bagian 4, `.env.example`, `AGENTS.md`, dan folder `docs/`. Anggota lain mulai bekerja setelah PR ini masuk `main`.
+`schema.sql` dijalankan di Supabase, `src/lib/supabase.ts`, `src/lib/upload.ts`, `src/types/database.ts`, komponen UI dasar (Button, Input, Card, Avatar, EmptyState, LoadingView, ErrorView), navigasi tab kosong dengan lima tab, auth store, semua stub di bagian 4, `.env.example`, `AGENTS.md`, dan folder `docs/`. Tooling lintas OS (`scripts/setup.mjs`, `.gitattributes`, `.editorconfig`, `.nvmrc`, CI Windows) sudah disiapkan lebih dulu. Anggota lain mulai bekerja setelah PR ini masuk `main`.
