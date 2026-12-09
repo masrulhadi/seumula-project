@@ -1,17 +1,225 @@
-import { FeaturePlaceholder } from "@/components/ui";
+import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useMemo } from "react";
+import { Platform, StyleSheet, Text, View } from "react-native";
+
+import { TaskCard } from "@/components/care/TaskCard";
+import {
+  EmptyState,
+  ErrorView,
+  LoadingView,
+  Screen,
+  colors,
+  radius,
+  spacing,
+} from "@/components/ui";
+import { useTasksStore } from "@/stores/tasks";
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const tasks = useTasksStore((state) => state.tasks);
+  const isLoading = useTasksStore((state) => state.isLoading);
+  const error = useTasksStore((state) => state.error);
+  const completingId = useTasksStore((state) => state.completingId);
+  const load = useTasksStore((state) => state.load);
+  const complete = useTasksStore((state) => state.complete);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+
+  const groups = useMemo(
+    () => [
+      {
+        key: "overdue",
+        title: "Terlambat",
+        tasks: tasks.filter((task) => task.status === "overdue"),
+      },
+      {
+        key: "today",
+        title: "Hari ini",
+        tasks: tasks.filter((task) => task.status === "today"),
+      },
+      {
+        key: "upcoming",
+        title: "Mendatang",
+        tasks: tasks.filter((task) => task.status === "upcoming"),
+      },
+    ],
+    [tasks],
+  );
+
+  const overdueCount = groups[0].tasks.length;
+  const todayCount = groups[1].tasks.length;
+
+  const subtitle =
+    tasks.length === 0
+      ? "Semua perawatan tanamanmu beres."
+      : overdueCount > 0
+        ? `${overdueCount} terlambat · ${todayCount} jatuh tempo hari ini`
+        : todayCount > 0
+          ? `${todayCount} tugas jatuh tempo hari ini`
+          : "Tidak ada tugas hari ini, tetap semangat merawat.";
+
   return (
-    <FeaturePlaceholder
-      icon="today-outline"
-      title="Tugas Hari Ini"
-      description="Pengingat menyiram, memupuk, dan merawat tanamanmu akan muncul di sini setiap hari."
-      owner="Anggota 2"
-      points={[
-        "Daftar tugas dikelompokkan: terlambat, hari ini, dan mendatang.",
-        "Tombol selesai menggeser jadwal berikutnya dan mencatat riwayat.",
-        "Notifikasi lokal muncul di perangkat pada pukul 08.00.",
-      ]}
-    />
+    <Screen>
+      <View style={styles.header}>
+        <Text style={styles.eyebrow}>SEUMULA</Text>
+        <Text style={styles.title}>Tugas Hari Ini</Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
+      </View>
+
+      {Platform.OS !== "web" ? (
+        <View style={styles.note}>
+          <Ionicons
+            name="notifications-outline"
+            size={16}
+            color={colors.textMuted}
+          />
+          <Text style={styles.noteText}>
+            Pengingat lokal dijadwalkan pukul 08.00 untuk tugas 7 hari ke depan.
+          </Text>
+        </View>
+      ) : null}
+
+      {isLoading && tasks.length === 0 ? (
+        <LoadingView message="Memuat tugas perawatan…" />
+      ) : error && tasks.length === 0 ? (
+        <ErrorView message={error} onRetry={() => void load()} />
+      ) : tasks.length === 0 ? (
+        <EmptyState
+          icon="today-outline"
+          title="Tidak ada tugas"
+          description="Tambahkan tanaman ke kebun, jadwal siram dan pupuk akan dibuat otomatis."
+          actionLabel="Buka kebun"
+          onAction={() => router.push("/garden")}
+        />
+      ) : (
+        <View style={styles.content}>
+          {error ? (
+            <View style={styles.errorBox}>
+              <Ionicons
+                name="alert-circle-outline"
+                size={18}
+                color={colors.danger}
+              />
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
+
+          {groups.map((group) =>
+            group.tasks.length > 0 ? (
+              <View key={group.key} style={styles.group}>
+                <View style={styles.groupHeader}>
+                  <Text
+                    style={[
+                      styles.groupTitle,
+                      group.key === "overdue" && styles.groupTitleOverdue,
+                    ]}
+                  >
+                    {group.title}
+                  </Text>
+                  <Text style={styles.groupCount}>{group.tasks.length}</Text>
+                </View>
+
+                {group.tasks.map((task) => (
+                  <TaskCard
+                    key={task.schedule.id}
+                    task={task}
+                    isCompleting={completingId === task.schedule.id}
+                    onDone={() => void complete(task.schedule.id)}
+                  />
+                ))}
+              </View>
+            ) : null,
+          )}
+        </View>
+      )}
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: {
+    gap: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 2,
+    color: colors.accent,
+  },
+  title: {
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+    color: colors.text,
+  },
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.textMuted,
+  },
+  note: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+  },
+  noteText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textMuted,
+  },
+  content: {
+    gap: spacing.xl,
+    paddingBottom: spacing.xl,
+  },
+  group: {
+    gap: spacing.sm,
+  },
+  groupHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.xs,
+  },
+  groupTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+    color: colors.textMuted,
+  },
+  groupTitleOverdue: {
+    color: colors.danger,
+  },
+  groupCount: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.textSubtle,
+  },
+  errorBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.dangerSoft,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.danger,
+  },
+});

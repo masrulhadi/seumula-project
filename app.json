@@ -41,6 +41,13 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2F6B4F",
+          "enableRemoteNotifications": false
+        }
+      ],
       "expo-status-bar"
     ],
     "experiments": {

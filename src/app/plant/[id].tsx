@@ -9,6 +9,7 @@ import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { PlantJournal } from "@/components/journal/PlantJournal";
+import { CareScheduleEditor } from "@/components/care/CareScheduleEditor";
 import {
   Badge,
   Button,
@@ -204,6 +205,8 @@ export default function PlantDetailScreen() {
               onPress={() => router.push(`/catalog/${plant.catalog_id}`)}
             />
           ) : null}
+
+          <CareScheduleEditor plantId={plant.id} />
 
           <View style={styles.journal}>
             <PlantJournal plantId={plant.id} />

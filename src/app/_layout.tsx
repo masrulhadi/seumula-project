@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { colors } from "@/components/ui/theme";
+import { syncNotifications } from "@/services/notifications";
 import { useAuthStore } from "@/stores/auth";
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
@@ -24,6 +25,14 @@ export default function RootLayout() {
   useEffect(() => {
     void initialize();
   }, [initialize]);
+
+  useEffect(() => {
+    if (session) {
+      void syncNotifications().catch(() => {
+        // Notifikasi opsional; jangan ganggu alur masuk.
+      });
+    }
+  }, [session]);
 
   useEffect(() => {
     if (!isLoading) {
