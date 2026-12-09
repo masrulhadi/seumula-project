@@ -200,7 +200,14 @@ variable di Vercel.
   `.env.local`; tidak perlu login Supabase.
 - Untuk **mengelola** (menjalankan `supabase/schema.sql`, melihat data,
   mengatur RLS/Storage): undang anggota lewat dashboard Supabase
-  (**Settings > Access / workspace members**).
+  (**Organization > Team > Invite**), memakai email akun Supabase mereka.
+- Pilih role **Developer**: cukup untuk SQL Editor, database, Auth, dan
+  Storage, tetapi tidak bisa mengubah pengaturan project/billing. Simpan
+  role **Owner/Administrator** hanya untuk 1–2 orang.
+- Undangan berlaku **24 jam**; minta anggota segera menerima. Role
+  *Read-only* dan *No-access* hanya tersedia di plan Team/Enterprise.
+- Jangan pernah membagikan **service_role key**. Aplikasi hanya membutuhkan
+  publishable/anon key yang sudah ada di `.env.local`.
 
 ## Deploy
 
