@@ -50,6 +50,7 @@ Anggota 1 membuat **stub kosong** semua fungsi ini di PR fondasi (Hari 1) agar t
 | `listPlantLogs(plantId, limit?)` di `services/care.ts` | 2 | 5 (jurnal tanaman) |
 | `uploadImage(bucket, uri): Promise<string>` di `lib/upload.ts` | 1 | 1, 3, 5 |
 | `<PostCard post />` di `components/post/` | 3 | 3, 5 (profil publik) |
+| `getPost(id)` dan `listPostsByUser(userId, limit?)` di `services/posts.ts` | 3 | 5 (detail & profil publik) |
 | `<PlantJournal plantId />` di `components/journal/` | 5 | 1 (disematkan di `/plant/[id]`) |
 | `signOut()` di `stores/auth.ts` | 1 | 5 (tombol di profil) |
 

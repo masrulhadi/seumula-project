@@ -24,6 +24,41 @@ export function formatDateTime(value: string | Date): string {
   return Number.isNaN(date.getTime()) ? "-" : dateTimeFormatter.format(date);
 }
 
+/** Waktu relatif singkat untuk feed: "Baru saja", "5 mnt lalu", "2 jam lalu". */
+export function relativeTime(value: string | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "-";
+  }
+
+  const diffSeconds = Math.max(
+    0,
+    Math.floor((Date.now() - date.getTime()) / 1000),
+  );
+
+  if (diffSeconds < 60) {
+    return "Baru saja";
+  }
+
+  const minutes = Math.floor(diffSeconds / 60);
+  if (minutes < 60) {
+    return `${minutes} mnt lalu`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours} jam lalu`;
+  }
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) {
+    return `${days} hari lalu`;
+  }
+
+  return formatDate(date);
+}
+
 /** YYYY-MM-DD untuk kolom `date` Postgres (zona waktu lokal). */
 export function toDateOnly(value: Date): string {
   const year = value.getFullYear();
