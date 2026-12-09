@@ -1,12 +1,217 @@
-import { RouteStub } from "@/components/ui";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-export default function NewPostRoute() {
+import {
+  Button,
+  Card,
+  ChipSelect,
+  Input,
+  PhotoPicker,
+  Screen,
+  TopBar,
+  colors,
+  radius,
+  spacing,
+  type ChipOption,
+} from "@/components/ui";
+import { errorMessage } from "@/lib/errors";
+import { isRemoteImage, uploadImage } from "@/lib/upload";
+import { listMyPlants } from "@/services/plants";
+import { createPost, type PostLabel } from "@/services/posts";
+import type { UserPlant } from "@/types/database";
+
+const LABELS: ChipOption<PostLabel>[] = [
+  { value: "pamer", label: "Pamer", icon: "sparkles-outline" },
+  { value: "tanya", label: "Tanya", icon: "help-circle-outline" },
+  { value: "tips", label: "Tips", icon: "bulb-outline" },
+];
+
+const NO_PLANT = "none";
+
+export default function NewPostScreen() {
+  const router = useRouter();
+
+  const [content, setContent] = useState("");
+  const [label, setLabel] = useState<PostLabel | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [plantId, setPlantId] = useState<string>(NO_PLANT);
+
+  const [plants, setPlants] = useState<UserPlant[]>([]);
+  const [isLoadingPlants, setIsLoadingPlants] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    listMyPlants()
+      .then((data) => {
+        if (active) {
+          setPlants(data);
+        }
+      })
+      .catch(() => {
+        // Daftar tanaman hanya opsional untuk ditautkan.
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoadingPlants(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const plantOptions: ChipOption<string>[] = [
+    { value: NO_PLANT, label: "Tanpa tanaman", icon: "leaf-outline" },
+    ...plants.map((plant) => ({
+      value: plant.id,
+      label: plant.nickname,
+      icon: "flower-outline" as const,
+    })),
+  ];
+
+  async function handleSubmit() {
+    if (!label) {
+      setError("Pilih label posting: Pamer, Tanya, atau Tips.");
+      return;
+    }
+
+    if (!content.trim()) {
+      setError("Tulis isi posting terlebih dahulu.");
+      return;
+    }
+
+    setError(null);
+    setIsSaving(true);
+
+    try {
+      let finalPhoto = photoUrl;
+
+      if (finalPhoto && !isRemoteImage(finalPhoto)) {
+        finalPhoto = await uploadImage("plant-photos", finalPhoto);
+      }
+
+      await createPost({
+        content,
+        label,
+        image_url: finalPhoto,
+        user_plant_id: plantId === NO_PLANT ? null : plantId,
+      });
+
+      router.replace("/community");
+    } catch (submitError) {
+      setError(errorMessage(submitError, "Gagal membuat posting."));
+      setIsSaving(false);
+    }
+  }
+
   return (
-    <RouteStub
-      title="Buat Posting"
-      owner="Anggota 3"
-      icon="create-outline"
-      description="Tulis cerita, pilih label Pamer/Tanya/Tips, dan lampirkan foto tanaman."
-    />
+    <Screen edges={["top", "bottom"]}>
+      <TopBar
+        title="Buat Posting"
+        subtitle="Bagikan cerita tanamanmu"
+        backTo="/community"
+      />
+
+      <Card style={styles.form}>
+        <ChipSelect
+          label="Label"
+          options={LABELS}
+          value={label}
+          onChange={setLabel}
+        />
+
+        <Input
+          label="Cerita"
+          placeholder="Ceritakan kondisi tanamanmu, ajukan pertanyaan, atau bagikan tips…"
+          value={content}
+          onChangeText={setContent}
+          editable={!isSaving}
+          multiline
+          maxLength={1000}
+          numberOfLines={6}
+          style={styles.textArea}
+          hint={`${content.length}/1000 karakter`}
+        />
+
+        <PhotoPicker
+          label="Foto (opsional)"
+          value={photoUrl}
+          onChange={setPhotoUrl}
+          aspect={[4, 3]}
+          hint="JPG atau PNG. Foto diunggah saat kamu memposting."
+        />
+
+        <ChipSelect
+          label="Tautkan tanaman (opsional)"
+          options={plantOptions}
+          value={plantId}
+          onChange={setPlantId}
+        />
+
+        {isLoadingPlants ? (
+          <Text style={styles.muted}>Memuat daftar tanaman…</Text>
+        ) : plants.length === 0 ? (
+          <Text style={styles.muted}>
+            Belum ada tanaman di kebun. Posting tetap bisa dibuat tanpa tautan.
+          </Text>
+        ) : null}
+
+        {error ? (
+          <View style={styles.errorBox}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={18}
+              color={colors.danger}
+            />
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        ) : null}
+
+        <Button
+          title="Posting sekarang"
+          onPress={() => void handleSubmit()}
+          loading={isSaving}
+          disabled={isSaving}
+          fullWidth
+        />
+      </Card>
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  form: {
+    gap: spacing.lg,
+    marginBottom: spacing.xl,
+  },
+  textArea: {
+    minHeight: 140,
+    textAlignVertical: "top",
+    paddingTop: spacing.md,
+  },
+  errorBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.dangerSoft,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.danger,
+  },
+  muted: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textMuted,
+  },
+});
