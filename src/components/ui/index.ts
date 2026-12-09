@@ -1,12 +1,17 @@
 export { Avatar } from "./Avatar";
+export { Badge } from "./Badge";
 export { Button } from "./Button";
 export { Card } from "./Card";
+export { ChipSelect } from "./ChipSelect";
+export type { ChipOption } from "./ChipSelect";
 export { EmptyState } from "./EmptyState";
 export { ErrorView } from "./ErrorView";
 export { FeaturePlaceholder } from "./FeaturePlaceholder";
 export { Input } from "./Input";
 export { LoadingView } from "./LoadingView";
+export { PhotoPicker } from "./PhotoPicker";
 export { RouteStub } from "./RouteStub";
 export { Screen } from "./Screen";
+export { TopBar } from "./TopBar";
 export { colors, maxContentWidth, radius, spacing } from "./theme";
 export type { IconName } from "./theme";
