@@ -4,9 +4,10 @@
 koleksi, bertanya soal tanaman yang bermasalah, berbagi tips, dan diingatkan
 jadwal perawatan. Aplikasi dibuat dengan Expo (mobile + web) dan Supabase.
 
-> **Status:** dokumen produk sudah final; fondasi kode Seumula sedang dibangun
-> lewat PR Hari 1. Layar lama "Katalog Kopi Aceh" akan diganti, bukan menjadi
-> bagian produk lagi.
+> **Status:** dokumen produk final dan fondasi kode sudah tersedia: login
+> email/password, sesi tersimpan, lima tab, komponen UI dasar, tipe database,
+> unggah foto, dan stub rute untuk semua fitur. Anggota tim mulai bekerja dari
+> branch fitur masing-masing (lihat `GIT-WORKFLOW.md`).
 
 ## Dokumen sumber kebenaran
 
@@ -107,9 +108,15 @@ oleh Anggota 4 sesuai `docs/features/04-encyclopedia.md`.
 
 ## Struktur
 
-Struktur target mengikuti [`CONTRACTS.md`](./CONTRACTS.md) §1. Folder fitur
-dibuat bertahap; saat ini yang sudah ada adalah fondasi awal di `src/app/`,
-`src/lib/`, dan `supabase/`.
+Struktur target mengikuti [`CONTRACTS.md`](./CONTRACTS.md) §1. Fondasi Hari 1
+sudah membuat auth, lima tab, komponen UI dasar, service auth/tanaman, serta
+stub rute dan fungsi lintas anggota. Fitur lain diisi pemiliknya lewat PR
+masing-masing.
+
+Setelah `git pull`, jalankan `npm install` lagi bila `package.json` berubah.
+Dependensi fondasi yang ditambahkan: `zustand`, `@react-native-async-storage/
+async-storage`, `react-native-url-polyfill`, `@expo/vector-icons`, dan
+`expo-image-picker`.
 
 ```text
 src/

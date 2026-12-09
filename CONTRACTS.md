@@ -76,3 +76,5 @@ Navigasi antar fitur memakai rute di atas, misalnya `router.push('/post/' + id)`
 
 ## 6b. Isi PR fondasi Hari 1 (Anggota 1)
 `schema.sql` dijalankan di Supabase, `src/lib/supabase.ts`, `src/lib/upload.ts`, `src/types/database.ts`, komponen UI dasar (Button, Input, Card, Avatar, EmptyState, LoadingView, ErrorView), navigasi tab kosong dengan lima tab, auth store, semua stub di bagian 4, `.env.example`, `AGENTS.md`, dan folder `docs/`. Tooling lintas OS (`scripts/setup.mjs`, `.gitattributes`, `.editorconfig`, `.nvmrc`, CI Windows) sudah disiapkan lebih dulu. Anggota lain mulai bekerja setelah PR ini masuk `main`.
+
+**Status:** sudah dibuat. Fondasi juga menambahkan layar `(auth)/login` dan `(auth)/register` yang benar-benar memanggil Supabase Auth, `persistSession: true` di `src/lib/supabase.ts`, `services/auth.ts`, `services/plants.ts`, serta stub rute `/plant/*`, `/post/*`, `/catalog/[id]`, dan `/user/[id]` agar navigasi lintas fitur tidak 404 selama pengembangan. Stub bertanda `STUB FONDASI` boleh diganti isinya, tetapi **jangan ubah nama berkas, URL rute, atau tanda tangan fungsi** yang tercantum di bagian 4.
