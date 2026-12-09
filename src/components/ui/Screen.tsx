@@ -1,5 +1,7 @@
 import type { PropsWithChildren } from "react";
 import {
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
@@ -32,17 +34,22 @@ export function Screen({
   return (
     <SafeAreaView style={[styles.safeArea, style]} edges={edges}>
       {scroll ? (
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            center && styles.center,
-            contentContainerStyle,
-          ]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+        <KeyboardAvoidingView
+          style={styles.keyboardAvoid}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          {children}
-        </ScrollView>
+          <ScrollView
+            contentContainerStyle={[
+              styles.content,
+              center && styles.center,
+              contentContainerStyle,
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
       ) : (
         <View
           style={[
@@ -63,6 +70,9 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  keyboardAvoid: {
+    flex: 1,
   },
   content: {
     flexGrow: 1,
