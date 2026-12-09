@@ -47,6 +47,22 @@ export async function listMyPlants(): Promise<UserPlant[]> {
   return data ?? [];
 }
 
+export async function listPlantsByUser(
+  userId: string,
+): Promise<UserPlant[]> {
+  const { data, error } = await supabase
+    .from("user_plants")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error("Gagal memuat tanaman pengguna.");
+  }
+
+  return data ?? [];
+}
+
 export async function getPlant(id: string): Promise<UserPlant> {
   const { data, error } = await supabase
     .from("user_plants")

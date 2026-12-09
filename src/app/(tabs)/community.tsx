@@ -102,6 +102,7 @@ export default function CommunityScreen() {
           <PostCard
             post={item}
             onPress={() => router.push(`/post/${item.id}`)}
+            onPressAuthor={() => router.push(`/user/${item.user_id}`)}
             onToggleLike={() => void toggleLike(item.id)}
             canDelete={Boolean(userId) && item.user_id === userId}
             onDelete={() => void handleDelete(item.id)}

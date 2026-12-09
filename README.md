@@ -4,9 +4,9 @@
 koleksi, bertanya soal tanaman yang bermasalah, berbagi tips, dan diingatkan
 jadwal perawatan. Aplikasi dibuat dengan Expo (mobile + web) dan Supabase.
 
-> **Status:** dokumen produk final dan fondasi kode sudah tersedia: login
-> email/password, sesi tersimpan, lima tab, komponen UI dasar, tipe database,
-> unggah foto, dan stub rute untuk semua fitur. Anggota tim mulai bekerja dari
+> **Status:** semua fitur inti sudah dibangun di `main`: auth, kebun, pengingat
+> perawatan, feed komunitas, ensiklopedia, komentar, profil, dan jurnal. Tim
+> kini menyempurnakan alur, tampilan, dan pengujian di perangkat. Mulai dari
 > branch fitur masing-masing (lihat `GIT-WORKFLOW.md`).
 
 ## Dokumen sumber kebenaran

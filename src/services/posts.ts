@@ -21,6 +21,7 @@ export type PostWithMeta = {
   label: PostLabel;
   content: string;
   image_url: string | null;
+  best_comment_id: string | null;
   created_at: string;
   author: PostAuthor | null;
   plant: PostPlantTag | null;
@@ -42,6 +43,7 @@ type RawPost = {
   label: string;
   content: string;
   image_url: string | null;
+  best_comment_id: string | null;
   created_at: string;
   author: PostAuthor | { username: string; avatar_url: string | null }[] | null;
   plant: PostPlantTag | PostPlantTag[] | null;
@@ -55,6 +57,7 @@ const POST_SELECT = `
   label,
   content,
   image_url,
+  best_comment_id,
   created_at,
   author:profiles!community_posts_user_id_fkey(username, avatar_url),
   comments:post_comments(count),
@@ -90,6 +93,7 @@ function mapPost(row: RawPost, likedIds: Set<string>): PostWithMeta {
     label: row.label as PostLabel,
     content: row.content,
     image_url: row.image_url,
+    best_comment_id: row.best_comment_id,
     created_at: row.created_at,
     author: first(row.author),
     plant: first(row.plant),
