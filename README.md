@@ -1,158 +1,488 @@
 # Seumula
 
-**Seumula** adalah media sosial tanaman hias rumahan: pengguna memamerkan
-koleksi, bertanya soal tanaman yang bermasalah, berbagi tips, dan diingatkan
-jadwal perawatan. Aplikasi dibuat dengan Expo (mobile + web) dan Supabase.
+**Seumula** adalah media sosial untuk pecinta tanaman hias rumahan: pengguna
+memamerkan koleksi tanaman, bertanya soal tanaman yang bermasalah, berbagi
+tips, dan diingatkan jadwal perawatan. Aplikasi ini dibangun dengan Expo
+(mobile + web) dan Supabase sebagai backend, untuk project kelompok
+Konsep Pengembangan Aplikasi Web dan Mobile.
 
-> **Status:** semua fitur inti sudah dibangun di `main`: auth, kebun, pengingat
-> perawatan, feed komunitas, ensiklopedia, komentar, profil, dan jurnal. Tim
-> kini menyempurnakan alur, tampilan, dan pengujian di perangkat. Mulai dari
-> branch fitur masing-masing (lihat `GIT-WORKFLOW.md`).
+> **Status:** fitur inti sudah tersedia: auth, Kebun Saya, pengingat perawatan,
+> feed komunitas, ensiklopedia, komentar, jawaban terbaik, profil publik, dan
+> jurnal. Pengembangan berlanjut lewat branch dan PR untuk penyempurnaan alur,
+> tampilan, dan pengujian perangkat. Beberapa peningkatan dan perbaikan belum
+> selesai; periksa branch/PR yang kamu pakai. Pekerjaan yang belum selesai
+> terdokumentasi di [`docs/ImprovementBacklog.md`](./docs/ImprovementBacklog.md).
 
-## Dokumen sumber kebenaran
+## Ringkasan cepat
 
-| Dokumen | Isi |
-| --- | --- |
-| [`PRD.md`](./PRD.md) | Ringkasan produk, pengguna, keputusan tetap, timeline |
-| [`CONTRACTS.md`](./CONTRACTS.md) | Struktur folder, kepemilikan file, kontrak data |
-| [`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md) | Alur branch, PR, review, dan merge |
-| [`docs/features/`](./docs/features/) | Spesifikasi tiap fitur + kriteria penerimaan |
-| [`docs/SETUP.md`](./docs/SETUP.md) | Setup Windows/macOS/Linux, troubleshooting |
-| [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) | Panduan kontribusi manusia + AI agent |
-| [`supabase/schema.sql`](./supabase/schema.sql) | Skema database, RLS, storage, grant |
+- **Demo utama:** aplikasi di HP memakai Expo Go. Web di Vercel adalah pelengkap.
+- **Login:** email dan password. Google OAuth belum aktif.
+- **Backend:** Supabase (Postgres, Auth, Storage) dengan Row Level Security.
+- **Notifikasi:** lokal di perangkat, pukul 08.00, dan tidak berjalan di web.
+- **Data awal:** `supabase/seed.sql` hanya mengisi 15 tanaman katalog. Belum
+  ada akun dan posting contoh; buat akun/posting sendiri untuk menguji.
+- **Cara terbaik mulai:** baca bagian [Mulai menjalankan](#mulai-jalankan),
+  lalu ikuti checklist uji alur utama di bagian itu.
 
-## Stack
+**Daftar isi:** [Apa itu](#1-apa-itu-seumula) · [Stack & arsitektur](#2-stack-dan-arsitektur)
+· [Fitur & rute](#3-fitur-dan-rute) · [Mulai menjalankan](#mulai-jalankan)
+· [Script & struktur](#5-script-dan-struktur-repo) · [Kerja tim & Git](#6-kerja-tim-dan-git)
+· [Deploy & akses](#7-deploy-dan-akses-tim) · [Troubleshooting](#troubleshooting)
+· [Dokumen & batasan](#9-dokumen-batasan-dan-bantuan)
 
-- Expo SDK 58 + React Native 0.88 + Expo Router
-- TypeScript (strict)
-- Supabase (`@supabase/supabase-js`) — Postgres, Auth, Storage
-- Web export (`output: "single"`) + Vercel, dengan cadangan Netlify
+## 1. Apa itu Seumula
 
-## Mulai cepat (semua OS)
+### Masalah dan solusi
 
-Prasyarat: Node.js **22.13+ / 24.3+ / 26+** (lihat `engines` di
-`package.json`), npm, Git, dan akses ke repo.
+Pengguna baru sering lupa menyiram, tidak tahu kapan memupuk, dan belum punya
+tempat cerita soal tanaman. Seumula menggabungkan tiga hal dalam satu aplikasi:
+
+1. **Kebun Saya** — koleksi tanaman, jadwal perawatan, dan jurnal.
+2. **Komunitas** — feed posting, komentar, suka, dan jawaban terbaik.
+3. **Ensiklopedia** — referensi kebutuhan tanaman dan cara menambahkannya ke kebun.
+
+### Pengguna
+
+- **Sari (pemula):** 2–5 tanaman, sering lupa menyiram. Butuh pengingat dan
+  tempat bertanya.
+- **Dika (penghobi):** 15+ tanaman. Suka memamerkan koleksi, mencatat riwayat,
+  dan membantu pemula.
+
+### Alur utama
+
+1. **Mulai:** daftar, tambah tanaman pertama (manual atau dari ensiklopedia),
+   jadwal dibuat otomatis, lalu izinkan notifikasi.
+2. **Harian:** notifikasi 08.00 → Tugas Hari Ini → tandai selesai → log
+   perawatan tercatat dan jadwal berikutnya dihitung.
+3. **Tanaman bermasalah:** posting berlabel Tanya dan foto → komunitas menjawab
+   → penulis menandai jawaban terbaik.
+4. **Berbagi:** posting Pamer atau Tips → suka dan komentar.
+
+> **Catatan implementasi:** alur di atas adalah tujuan produk. Onboarding
+> terpadu belum ada sebagai layar terpisah; pengguna baru bisa langsung
+> masuk dan menambah tanaman dari Kebun atau Ensiklopedia. Lihat
+> `docs/ImprovementBacklog.md` untuk pekerjaan yang belum selesai.
+
+### Lingkup
+
+**Termasuk:** login/registrasi email-password, CRUD tanaman, jadwal perawatan,
+tugas harian, feed, komentar, suka, jawaban terbaik, profil publik, jurnal,
+ensiklopedia, dan notifikasi lokal.
+
+**Tidak termasuk sesuai PRD:** diagnosis AI, follow, chat pribadi, laporan
+konten, jual-beli, dan mode offline. Google OAuth belum aktif.
+
+## 2. Stack dan arsitektur
+
+### Stack
+
+| Lapisan | Teknologi | Catatan |
+| --- | --- | --- |
+| Aplikasi | Expo SDK 58, React Native 0.88, React 19.3, Expo Router 58, TypeScript strict | Satu codebase untuk mobile dan web |
+| Backend | Supabase: Postgres, Auth, Storage | RLS di database; kunci publishable di client |
+| State | Zustand | `auth`, `feed`, `tasks` |
+| Media/UI | `expo-image`, `expo-image-picker`, `@expo/vector-icons`, Reanimated, Gesture Handler | Unggah foto dan tampilkan gambar |
+| Notifikasi | `expo-notifications` | Lokal, iOS/Android saja |
+| Web | `react-native-web`, export web `single` | Vercel utama, Netlify cadangan |
+| Kualitas | ESLint, TypeScript, GitHub Actions | `lint`, `typecheck`, dan build web |
+
+### Navigasi
+
+- `src/app/_layout.tsx` mengatur splash, pemulihan sesi, dan guard akses.
+- Grup `(auth)`: `/login` dan `/register` di luar tab.
+- Grup `(tabs)`: Beranda, Komunitas, Kebun, Ensiklopedia, dan Profil.
+- Rute push: formulir tanaman, detail/ubah tanaman, buat posting, detail
+  posting, detail katalog, dan profil publik.
+- `+not-found.tsx` menangani rute yang tidak dikenali.
+
+### Alur data
+
+```
+Layar → Zustand (jika perlu) → service di src/services → Supabase
+      → Postgres / Storage
+```
+
+- Komponen tidak memanggil Supabase langsung. Semua akses data lewat
+  `src/services/`.
+- Service bersifat `async`, mengembalikan data, dan melempar `Error` berbahasa
+  Indonesia saat gagal. Layar menangani loading, empty, error, dan retry.
+- Autentikasi memakai Supabase Auth; sesi disimpan dan dipulihkan saat aplikasi
+  dibuka.
+- Akses data dibatasi RLS. Storage juga punya policy per folder pengguna.
+
+### Auth
+
+- Registrasi menerima username, email, dan password. Username dikirim sebagai
+  metadata Supabase.
+- Trigger `handle_new_user` membuat baris `profiles` saat user dibuat. Jika
+  metadata username tidak ada, fallback dibuat dari email dan id pengguna.
+- Jika konfirmasi email aktif, akun perlu diverifikasi sebelum bisa masuk;
+  layar registrasi menampilkan panduan tersebut.
+- `signOut` membersihkan sesi dan guard routing membuka layar login.
+- Google OAuth belum diimplementasikan.
+
+### Model data
+
+Delapan tabel inti: `profiles`, `plant_catalog`, `user_plants`,
+`care_schedules`, `care_logs`, `community_posts`, `post_comments`, dan
+`post_likes`.
+
+```
+profiles 1 ── * user_plants
+profiles 1 ── * community_posts
+user_plants * ── 1 plant_catalog
+user_plants 1 ── * care_schedules
+user_plants 1 ── * care_logs
+community_posts 1 ── * post_comments
+community_posts 1 ── * post_likes
+community_posts.best_comment_id ── * post_comments (opsional)
+```
+
+`1` berarti satu baris, `*` berarti banyak baris. `plant_catalog` adalah data
+ensiklopedia yang hanya dibaca aplikasi; `user_plants` adalah tanaman milik
+pengguna dan boleh tidak terhubung ke katalog.
+
+Ringkasan RLS:
+
+- `profiles`: semua user login bisa membaca; hanya pemilik yang bisa update.
+- `plant_catalog`: semua user login bisa membaca.
+- `user_plants`: semua user login bisa membaca; tambah/update/hapus hanya milik sendiri.
+- `care_schedules` dan `care_logs`: hanya pemilik tanaman terkait.
+- `community_posts`: semua user login bisa membaca; penulis yang bisa
+  tambah/update/hapus.
+- `post_comments`: semua user login bisa membaca; login bisa komentar; hapus
+  hanya komentar milik sendiri.
+- `post_likes`: semua user login bisa membaca; suka/batalkan suka hanya milik sendiri.
+
+Storage memakai bucket `plant-photos` dan `avatars` (publik untuk dibaca).
+Path unggah wajib berawalan id pengguna, mis. `<user_id>/<file>`, dan policy
+hanya mengizinkan folder milik pengguna untuk menulis/mengubah/menghapus.
+
+### Notifikasi
+
+Pengingat bersifat lokal, bukan push server:
+
+- Dijadwalkan pukul 08.00 waktu perangkat.
+- Hanya tugas yang jatuh tempo dalam 7 hari ke depan, maksimal 60 notifikasi.
+- Setiap sync akan membatalkan notifikasi lama milik aplikasi lalu menjadwal
+  ulang.
+- Web tidak menjalankan notifikasi; layar Tugas Hari Ini tetap berfungsi.
+- Izin diminta saat aplikasi pertama kali menyinkronkan notifikasi. Penolakan
+  izin tidak membuat aplikasi error, tetapi pengingat tidak akan muncul.
+
+Perilaku notifikasi di Expo Go/perangkat perlu diuji langsung; jangan hanya
+andalkan kode.
+
+## 3. Fitur dan rute
+
+| Area | Rute | Isi |
+| --- | --- | --- |
+| Masuk | `/login`, `/register` | Login email-password dan registrasi dengan username |
+| Beranda | `/` | Tugas Hari Ini: terlambat, hari ini, mendatang; tandai selesai |
+| Komunitas | `/community`, `/post/new`, `/post/[id]` | Feed dengan filter label dan pagination, buat posting, detail + komentar + suka + jawaban terbaik + hapus (milik sendiri) |
+| Kebun | `/garden`, `/plant/new`, `/plant/[id]`, `/plant/[id]/edit` | Daftar tanaman, tambah (opsional dari katalog), detail + jadwal + jurnal, ubah, hapus |
+| Ensiklopedia | `/encyclopedia`, `/catalog/[id]` | Cari katalog, detail perawatan, tambah ke kebun |
+| Profil | `/profile`, `/user/[id]` | Edit username/avatar, keluar, profil publik pengguna lain |
+
+Fitur tambahan yang sudah ada: suka, jawaban terbaik, tautan tanaman pada
+posting, filter label, profil publik, jurnal foto progres, dan tombol
+"tambahkan ke kebun" dari ensiklopedia.
+
+## 4. Mulai menjalankan
+
+Tutorial ini untuk lingkungan lokal Windows, macOS, atau Linux. Perintah utama
+sama di semua OS; catatan OS disediakan di setiap langkah dan di
+[`docs/SETUP.md`](./docs/SETUP.md).
+
+### Langkah 1 — Prasyarat
+
+- Git.
+- Node.js **22.13+**, **24.3+**, atau **26+** (dan lebih baru sesuai
+  `engines` di `package.json`). `.nvmrc` memakai 22.
+- npm (ikut terpasang bersama Node).
+- Editor teks/VS Code dengan ekstensi TypeScript/Expo (disarankan).
+- Akses ke repo GitHub. Jika perlu mengelola database Supabase, akses dashboard
+  Supabase dengan role yang cukup (lihat bagian Akses tim).
+
+Cek versi:
+
+```bash
+node -v
+npm -v
+git --version
+```
+
+Jika `npm install` gagal karena versi Node (`EBADENGINE`), pasang Node yang
+didukung. Dengan nvm:
+
+```bash
+nvm install 22
+nvm use 22
+```
+
+Dengan fnm:
+
+```bash
+fnm use 22
+```
+
+Pastikan `node -v` sesuai kelengkapan di atas sebelum melanjutkan.
+
+### Langkah 2 — Clone repository
 
 ```bash
 git clone https://github.com/masrulhadi/seumula-project.git
 cd seumula-project
-npm install
-npm run setup   # membuat .env.local dari .env.example (Windows/Linux/macOS)
 ```
 
-Buka `.env.local`, isi dua nilai dari Supabase Dashboard
-(**Project Settings > API**):
+Kalau akses ditolak, minta admin repo menambahkan kamu sebagai collaborator.
+Jika kamu memakai fork, clone fork dan sesuaikan URL/remote sesuai konvensi tim.
+
+### Langkah 3 — Install dependensi
+
+```bash
+npm install
+```
+
+Jalankan lagi bila `package.json` atau `package-lock.json` berubah. CI memakai
+`npm ci`, tetapi untuk pengembangan lokal `npm install` cukup.
+
+### Langkah 4 — Siapkan environment
+
+```bash
+npm run setup
+```
+
+Perintah ini:
+
+- membuat `.env.local` dari `.env.example` bila belum ada;
+- **tidak menimpa** `.env.local` yang sudah berisi nilai;
+- memeriksa dua variabel Supabase wajib.
+
+Jika kunci belum diisi, `npm run setup` akan menampilkan daftar variabel yang
+kurang dan keluar dengan kode non-nol. Itu normal; isi `.env.local`, lalu jalankan
+lagi sampai muncul pesan bahwa variabel wajib sudah terisi.
+
+Buka `.env.local` dengan editor dan isi:
 
 ```dotenv
 EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
-Keduanya kunci **publik** dan boleh sama untuk semua anggota. File
-`.env.local` sendiri **tidak boleh di-commit**. `npm run setup` tidak akan
-menimpa file yang sudah ada.
+Ambil keduanya di Supabase Dashboard → **Project Settings → API** (bagian API
+Keys). Kunci ini adalah kunci **publik** yang dibundel ke client; setara dengan
+anon key lama. Jangan menempatkan `service_role key` atau secret lainnya di sini.
 
-Lalu jalankan:
+Setelah mengisi, jalankan kembali:
 
 ```bash
-npm start        # pilih platform di terminal
-npm run web      # langsung browser
-npm run android  # emulator/HP Android
-npm run ios      # simulator iOS (hanya macOS)
+npm run setup
 ```
 
-### Catatan Windows
+Lalu **hentikan dan jalankan ulang dev server** bila server sudah berjalan,
+karena variabel `EXPO_PUBLIC_*` dibundel saat build/start.
 
-- Jangan pakai `cp`; gunakan `npm run setup` (atau `Copy-Item` di PowerShell).
-- Aktifkan `git config --global core.longpaths true` agar `npm install` tidak
-  gagal karena path panjang.
-- Line ending sudah diatur `.gitattributes` (LF). Jangan ubah manual.
-- iOS simulator tidak tersedia di Windows. Untuk iPhone, pakai Expo Go +
-  `npm start`, lalu scan QR.
-- Panduan lengkap + troubleshooting: [`docs/SETUP.md`](./docs/SETUP.md).
+`.env.local` sudah diabaikan Git. Jangan pernah commit file ini. Untuk
+menyalin manual, gunakan `npm run setup`; jika terpaksa, `Copy-Item .env.example .env.local` di PowerShell atau `cp .env.example .env.local` di macOS/Linux.
 
-## Database Supabase
+### Langkah 5 — Siapkan database (hanya jika belum ada)
 
-Jalankan [`supabase/schema.sql`](./supabase/schema.sql) sekali di
-**Supabase Dashboard > SQL Editor**. Skema bersifat idempotent (aman
-dijalankan berulang) dan membuat:
+Kalau tim sudah menyediakan project Supabase dan schema sudah dijalankan, kamu
+biasanya tidak perlu langkah ini. Cukup pastikan `.env.local` menunjuk project
+yang sama.
 
-- 8 tabel: `profiles`, `plant_catalog`, `user_plants`, `care_schedules`,
-  `care_logs`, `community_posts`, `post_comments`, `post_likes`;
-- trigger pembuatan profil setelah registrasi;
-- Row Level Security + policy per tabel;
-- bucket Storage `plant-photos` dan `avatars` beserta policy-nya;
-- grant untuk role `authenticated`.
+Jika database belum disiapkan, jalankan di Supabase Dashboard → **SQL Editor**:
 
-Tabel lama `public.kopi` tidak dipakai lagi. Jika database masih menyimpannya,
-hapus lewat baris `drop table` yang tersedia (dikomentari) di bagian atas
-`schema.sql`.
+1. Buka `supabase/schema.sql`, salin isinya, jalankan (Run).
+2. Buka `supabase/seed.sql`, salin isinya, jalankan (Run).
 
-Data katalog awal (15 tanaman) sudah tersedia di `supabase/seed.sql`. Jalankan
-berkas itu sekali di Supabase SQL Editor agar tab Ensiklopedia terisi. Daftar
-tanaman dan panduan perawatannya mengikuti `docs/features/04-encyclopedia.md`.
-Seed aman dijalankan berulang karena memakai indeks unik `common_name`.
+`schema.sql` membuat delapan tabel, trigger profil otomatis, RLS dan policy
+per tabel, bucket Storage `plant-photos`/`avatars` beserta policy, serta grant
+untuk role `authenticated`. Skema bersifat idempotent, jadi aman dijalankan
+ulang.
 
-## Scripts
+`seed.sql` mengisi 15 tanaman katalog dan juga idempotent. Seed **tidak**
+membuat akun atau posting contoh.
+
+Biasanya hanya maintainer/anggota dengan role Supabase yang cukup menjalankan
+schema. Jika kamu punya role **Developer**, kamu bisa menjalankan SQL Editor,
+namun jangan mengubah tabel langsung di dashboard tanpa memperbarui
+`supabase/schema.sql`. Setelah skema berubah, perbarui tipe di
+`src/types/database.ts` sesuai skema (lihat `CONTRACTS.md`).
+
+Kalau muncul error tabel/relasi tidak ditemukan, periksa project/env, jalankan
+schema, dan lihat bagian [Troubleshooting](#troubleshooting).
+
+### Langkah 6 — Jalankan aplikasi
+
+```bash
+npm start
+```
+
+Expo akan menampilkan pilihan platform dan QR code:
+
+- tekan `w` untuk web;
+- tekan `a` untuk Android;
+- scan QR dengan Expo Go untuk iOS/Android di HP fisik.
+
+Atau jalankan langsung:
+
+```bash
+npm run web       # browser
+npm run android   # emulator/HP Android
+npm run ios       # simulator iOS (hanya macOS)
+```
+
+Catatan platform:
+
+- **Web:** bisa di semua OS; notifikasi tidak berjalan.
+- **Android:** emulator Android Studio atau HP fisik dengan Expo Go.
+- **iOS:** simulator hanya macOS. Untuk iPhone di Windows, pakai HP fisik +
+  Expo Go dan scan QR.
+- Jika port dipakai, Expo akan menawarkan port lain; ikuti URL yang ditampilkan.
+- Jika tampilan kosong atau perubahan tidak muncul, hentikan dan jalankan ulang,
+  atau coba `npx expo start -c` untuk membersihkan cache.
+
+Yang muncul pertama adalah layar login/registrasi. Buat akun atau masuk dengan
+akun yang sudah ada.
+
+### Langkah 7 — Uji alur utama
+
+Centang satu per satu di perangkat atau web yang relevan:
+
+- [ ] Daftar akun (username 3–20 karakter, email, password minimal 6 karakter,
+      konfirmasi password) lalu masuk.
+- [ ] Tambah tanaman pertama, baik manual maupun dari ensiklopedia. Isi nama
+      panggilan; foto dan lokasi opsional.
+- [ ] Buka Beranda dan amati jadwal `water` dan `fertilize` yang dibuat otomatis.
+      Tandai satu tugas selesai, lalu buka jurnal tanaman untuk melihat log.
+- [ ] Buat posting Pamer/Tanya/Tips, opsional foto dan tautan tanaman. Like,
+      berkomentar, dan untuk posting Tanya, coba tandai jawaban terbaik sebagai penulis.
+- [ ] Cari tanaman di Ensiklopedia, buka detail, lalu tambahkan ke kebun.
+- [ ] Edit profil (username/avatar), buka profil publik, lalu keluar.
+
+Catatan:
+
+- Notifikasi hanya berjalan di perangkat dan butuh izin. Uji dengan tugas yang
+  jatuh tempo dalam 7 hari; web tidak punya notifikasi.
+- Seed tidak memuat akun/posting demo, jadi feed bisa kosong saat pertama
+  dijalankan. Buat posting sendiri atau minta data demo ke maintainer.
+- Jalankan `npm run check` dan `npm run build:web` sebelum mengajukan perubahan
+  (lihat berikutnya).
+
+### Langkah 8 — Cek kualitas sebelum pull request
+
+```bash
+npm run check       # lint + typecheck
+npm run build:web   # export web ke dist/
+npm run verify      # check + build:web
+```
+
+`npm run verify` adalah gate paling lengkap lokal. `npm run doctor` opsional untuk
+mendiagnosis dependency/config Expo. Project ini belum punya suite unit/E2E;
+gate resmi adalah lint, typecheck, build web, dan uji manual alur yang berubah.
+
+CI saat ini menjalankan `lint`, `typecheck`, dan `windows-checks`. Build web
+belum jadi job CI, jadi jalankan `npm run verify` sendiri sebelum PR.
+
+## 5. Script dan struktur repo
+
+### Script
 
 | Perintah | Fungsi |
 | --- | --- |
-| `npm run setup` | Buat/validasi `.env.local` (cross-platform) |
-| `npm start` | Start Expo dev server |
-| `npm run web` | Start di browser |
-| `npm run android` / `npm run ios` | Start di platform native |
+| `npm run setup` | Buat/validasi `.env.local` lintas OS |
+| `npm start` | Menjalankan dev server Expo |
+| `npm run web` | Menjalankan di browser |
+| `npm run android` / `npm run ios` | Menjalankan di platform native |
 | `npm run lint` | ESLint (`eslint-config-expo`) |
 | `npm run typecheck` | Cek TypeScript (`tsc --noEmit`) |
 | `npm run check` | `lint` + `typecheck` |
-| `npm run doctor` | Diagnosa dependency & config Expo |
+| `npm run doctor` | Diagnosa dependency/config Expo |
 | `npm run build:web` | Export web ke `dist/` |
 | `npm run verify` | `check` + `build:web` |
 
-## Struktur
-
-Struktur target mengikuti [`CONTRACTS.md`](./CONTRACTS.md) §1. Fondasi Hari 1
-sudah membuat auth, lima tab, komponen UI dasar, service auth/tanaman, serta
-stub rute dan fungsi lintas anggota. Fitur lain diisi pemiliknya lewat PR
-masing-masing.
-
-Setelah `git pull`, jalankan `npm install` lagi bila `package.json` berubah.
-Dependensi inti yang ditambahkan: `zustand`, `@react-native-async-storage/
-async-storage`, `react-native-url-polyfill`, `@expo/vector-icons`,
-`expo-image-picker`, dan `expo-notifications` (pengingat lokal).
-
-Catatan: `expo-notifications` hanya aktif di iOS/Android. Di web layar Tugas
-Hari Ini tetap berjalan tanpa notifikasi.
+### Struktur
 
 ```text
-src/
-  app/                  # rute Expo Router (file = screen)
-    (auth)/             # login & registrasi
-    (tabs)/             # Beranda, Komunitas, Kebun, Ensiklopedia, Profil
-    plant/              # tambah/detail/ubah tanaman
-    post/               # detail posting
-    catalog/            # detail katalog
-  components/ui/        # komponen dasar bersama (Anggota 1)
-  components/<fitur>/   # komponen khusus fitur
-  services/             # akses Supabase, satu berkas per domain
-  stores/               # state Zustand, satu berkas per domain
-  lib/                  # supabase.ts, upload.ts
-  types/database.ts     # tipe tabel dari skema
-supabase/
-  schema.sql            # skema + RLS + storage + grant
-  seed.sql              # data katalog (ditambahkan Anggota 4)
-public/
-  _redirects            # fallback SPA Netlify
-assets/                 # ikon, splash, gambar
+.
+├── src/
+│   ├── app/                  # rute Expo Router; satu file = satu layar
+│   │   ├── (auth)/           # login, registrasi
+│   │   ├── (tabs)/           # lima tab utama
+│   │   ├── plant/            # tambah/detail/ubah tanaman
+│   │   ├── post/             # buat/detail posting
+│   │   └── catalog/          # detail katalog
+│   ├── components/
+│   │   ├── ui/               # komponen dasar bersama
+│   │   └── <fitur>/          # komponen khusus fitur
+│   ├── services/             # akses Supabase, satu berkas per domain
+│   ├── stores/               # state Zustand (auth, feed, tasks)
+│   ├── lib/                  # client Supabase, upload, format, label, error
+│   └── types/database.ts     # tipe tabel
+├── supabase/
+│   ├── schema.sql            # sumber kebenaran skema + RLS + storage
+│   └── seed.sql              # data katalog awal
+├── scripts/setup.mjs         # setup env lintas OS
+├── docs/
+│   ├── SETUP.md              # detail per OS dan troubleshooting
+│   ├── ImprovementBacklog.md # audit dan rencana perbaikan
+│   └── features/             # spesifikasi dan kriteria penerimaan fitur
+├── public/_redirects         # fallback SPA Netlify
+├── assets/                   # ikon, splash, gambar
+├── app.json                  # konfigurasi Expo/native/web
+├── package.json
+└── ...
 ```
 
-Konfigurasi native diatur di `app.json` (Continuous Native Generation).
-Jangan edit `ios/` atau `android/` secara manual.
+Penjelasan singkat:
 
-## Alur kerja Git (wajib)
+- `src/app` memakai routing berbasis file. `_layout.tsx` adalah navigator; grup
+  `(auth)` dan `(tabs)` menentukan tata letak. Jangan mengubah jalur rute
+  sembarangan karena typed routes dan asumsi navigasi bisa terpengaruh.
+- `components/ui` adalah komponen dasar bersama. Komponen khas fitur berada
+  di folder fitur masing-masing. Kepemilikan file diatur di `CONTRACTS.md`
+  agar tidak bentrok.
+- `services` memuat logika domain dan akses Supabase. Layar tidak langsung
+  query Supabase. Service melempar error yang bisa ditampilkan ke layar.
+- `stores` menyimpan state klien per domain (`auth`, `feed`, `tasks`). Data
+  dari server tetap diambil lewat service.
+- `lib` berisi client Supabase, upload gambar, format tanggal/label, pesan
+  error, dan konfirmasi aksi.
+- `types/database.ts` harus sinkron dengan `supabase/schema.sql`. Setelah
+  skema berubah, perbarui tipe tersebut.
+- `supabase/schema.sql` adalah sumber kebenaran skema. `seed.sql` hanya data
+  katalog awal.
+- `scripts/setup.mjs` menjalankan setup environment yang aman lintas OS.
+- `app.json` mengatur konfigurasi Expo, web, plugin, dan native. Proyek memakai
+  Continuous Native Generation; jangan mengedit `ios/` atau `android/` manual.
+- `dist/` adalah output build web dan diabaikan Git; jangan di-commit.
 
-`main` adalah branch rilis dan **dilindungi**: tidak ada push langsung, semua
-perubahan lewat Pull Request, CI harus hijau, dan butuh minimal 1 approval.
-Gunakan **Squash and merge**, lalu hapus branch.
+## 6. Kerja tim dan Git
+
+- `main` adalah branch rilis dan dilindungi: tidak ada push langsung. Semua
+  perubahan lewat Pull Request, CI harus hijau, dan perlu minimal 1 approval.
+- Gunakan **Squash and merge**, lalu hapus branch. Merge commit dan rebase
+  dimatikan di repo agar riwayat rapi.
+- Buat branch kecil dan terfokus, mis. `feat/nama-fitur`, `fix/...`,
+  `docs/...`, `chore/...`, atau `ci/...`.
+- Commit memakai awalan `feat:`, `fix:`, `chore:`, `ci:`, atau `docs:`.
+- PR idealnya kecil (di bawah 400 baris). PR besar sulit direview dan lambat
+  digabung; pecah per layar atau per service.
+- Minta review di grup begitu PR dibuka; target review maksimal 12 jam agar
+  tidak menghambat anggota lain.
+- Selesaikan konflik di branch sendiri, bukan di `main`.
+- Perubahan skema hanya lewat PR ke `supabase/schema.sql` yang disetujui
+  pemilik skema. Jangan ubah tabel langsung di dashboard tanpa memperbarui
+  file skema.
+- Perubahan dokumen juga lewat PR. Dokumen di repo adalah sumber kebenaran.
+- Kepemilikan file per anggota ada di `CONTRACTS.md` §2. Jangan mengubah file
+  milik anggota lain tanpa izin/kesepakatan.
+- Untuk aturan kontribusi dan checklist khusus AI agent, lihat
+  [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md).
+
+Alur singkat:
 
 ```bash
 git checkout main
@@ -160,96 +490,118 @@ git pull origin main
 git checkout -b feat/nama-fitur
 
 # kerjakan, lalu sebelum commit:
-npm run check
+npm run verify
 
 git add .
-git commit -m "feat: ..."
+git commit -m "feat: tambah form tanaman"
 git push -u origin feat/nama-fitur
 ```
 
-Detail siklus, aturan review, dan pembagian branch ada di
-[`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md). Aturan kepemilikan file ada di
-[`CONTRACTS.md`](./CONTRACTS.md) §2.
+Lalu buka PR ke `main`, pastikan CI hijau, minta review, gabung dengan Squash
+and merge, dan hapus branch.
 
-CI (`.github/workflows/ci.yml`) menjalankan:
+Checklist singkat sebelum PR:
 
-- `lint` dan `typecheck` di Ubuntu;
-- `windows-checks` (lint + typecheck) di Windows Server, agar masalah khusus
-  Windows ketahuan sebelum merge.
+- [ ] Kriteria penerimaan fitur terpenuhi dan dicoba di platform relevan.
+- [ ] Ada loading, empty, dan error state.
+- [ ] `npm run verify` hijau.
+- [ ] Tidak ada secret atau `.env.local` ikut ter-commit.
+- [ ] Skema/data masuk lewat `supabase/schema.sql` dan `seed.sql` bila relevan.
+- [ ] Tidak menyentuh file milik anggota lain tanpa kesepakatan.
 
-## Akses untuk tim (GitHub, Vercel, Supabase)
+Detail siklus, aturan review, dan ritme harian ada di
+[`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md).
+
+## 7. Deploy dan akses tim
+
+### Deploy
+
+**Vercel (utama).** `vercel.json` memakai `npx expo export -p web`, output
+`dist/`, dan rewrite SPA ke `/index.html`. Environment variable Supabase yang
+sama harus ada di project Vercel untuk Production, Preview, dan Development.
+Production: <https://seumula-project.vercel.app>
+
+**Netlify (cadangan).** `netlify.toml` dan `public/_redirects` menyediakan
+build command, publish directory, dan fallback SPA yang setara. Hubungkan repo
+dan isi environment variable Supabase yang sama.
+
+**Native.** Demo utama memakai Expo Go. Setelah menambah library dengan kode
+native, buat development build ulang (`npx expo run:android`,
+`npx expo run:ios`, atau `eas build --profile development`) karena Expo Go
+hanya memuat modul bawaan. Untuk build/submit resmi, gunakan EAS.
+
+Jangan commit `dist/`.
+
+### Akses tim
 
 | Sistem | Isi | Yang perlu dibuka |
 | --- | --- | --- |
-| **GitHub** (`masrulhadi/seumula-project`) | Source of truth, semua kode | Kolaborator + review PR ke `main` |
-| **Vercel** | Deploy production + preview + env var | Tergantung plan, lihat di bawah |
-| **Supabase** | Database, Auth, Storage, RLS | Anggota untuk kelola DB & jalankan `schema.sql` |
+| GitHub (`masrulhadi/seumula-project`) | Sumber kode dan PR | Kolaborator `Write`, review PR ke `main` |
+| Vercel | Deploy production/preview dan env | Tergantung plan; biasanya owner mengelola env/domain |
+| Supabase | Database, Auth, Storage, RLS | Anggota untuk mengelola DB dan menjalankan skema |
 
-### GitHub
+- **GitHub:** admin repo mengundang anggota dengan role `Write`. Branch `main`
+  dilindungi: PR + 1 approval + check CI hijau.
+- **Vercel:** tim saat ini memakai plan Hobby yang bersifat personal; fitur
+  kolaborasi tim tidak lengkap. Hanya owner yang sebaiknya mengelola environment
+  variable/domain. Preview dan production dibuat otomatis dari GitHub. Pro
+  opsional dapat menambahkan seat deployer/viewer.
+- **Supabase:** untuk memakai aplikasi, cukup kunci publik di `.env.local`;
+  tidak perlu login Supabase. Untuk mengelola database, undang email akun
+  Supabase lewat **Organization > Team > Invite** dan pilih role **Developer**.
+  Role ini cukup untuk SQL Editor/database/Auth/Storage, tetapi tidak bisa
+  mengubah pengaturan project/billing. Simpan Owner/Administrator hanya untuk
+  1–2 orang. Undangan berlaku 24 jam.
+- Jangan pernah membagikan **service_role key**. Aplikasi hanya memakai
+  publishable/anon key di `.env.local`.
 
-Admin repo mengundang anggota lewat **Settings > Collaborators and teams**
-(role `Write`). Branch `main` sudah dilindungi: PR + 1 approval + check
-`lint`, `typecheck`, `windows-checks` harus hijau. Merge commit dan rebase
-dimatikan agar riwayat tetap squash-merge.
+## 8. Troubleshooting
 
-### Vercel
+| Gejala | Penyebab umum / solusi |
+| --- | --- |
+| `npm install` gagal `EBADENGINE` | Node tidak didukung; pasang Node 22.13+, 24.3+, atau 26+ |
+| `.env.local` belum ada atau variabel kosong | Jalankan `npm run setup`, isi kunci Supabase, jalankan lagi, lalu restart dev server |
+| Error tabel/relasi tidak ditemukan | `schema.sql` belum dijalankan atau env menunjuk project salah; jalankan skema di SQL Editor dan cek project |
+| Ensiklopedia kosong | `seed.sql` belum dijalankan; jalankan seed |
+| Feed kosong | Belum ada posting/data demo; buat posting sendiri atau minta data demo ke maintainer |
+| Notifikasi tidak muncul | Izin ditolak, perangkat/Expo Go, atau aplikasi tidak dalam kondisi yang dijadwalkan; uji di perangkat dengan tugas jatuh tempo. Web tidak punya notifikasi |
+| Perubahan tidak muncul | Restart dev server; perubahan variabel `EXPO_PUBLIC_*` perlu restart. Coba `npx expo start -c` untuk cache |
+| Port sudah dipakai | Hentikan dev server lain atau pilih port lain sesuai prompt Expo |
+| Error path panjang di Windows | Aktifkan `git config --global core.longpaths true`; pindahkan repo ke path pendek bila perlu |
+| Line ending berubah di Windows | Pastikan `.gitattributes` ter-checkout; jangan normalisasi LF manual. Gunakan `npm run setup`, bukan `cp` |
+| Build web gagal | Jalankan `npm run check` dan `npm run build:web`, baca error, pastikan Node/dependensi konsisten; jangan commit `dist/` |
 
-Team Vercel saat ini memakai **plan Hobby** yang bersifat personal; fitur
-kolaborasi tim (RBAC, banyak deployer) tidak tersedia. Model yang dipakai:
+## 9. Dokumen, batasan, dan bantuan
 
-- **Gratis/Hobby:** hanya owner yang mengelola project Vercel (env, domain,
-  log). Anggota lain cukup `git push` ke branch/PR; preview dan production
-  dibuat otomatis dari GitHub.
-- **Pro (opsional):** upgrade team, lalu undang anggota. *Viewer seats*
-  gratis (read-only), *deployer seats* berbayar per orang.
+### Dokumen
 
-Sampai upgrade, hanya owner yang sebaiknya menambah/mengubah environment
-variable di Vercel.
+| Dokumen | Isi |
+| --- | --- |
+| [`PRD.md`](./PRD.md) | Ringkasan produk, pengguna, keputusan tetap, prioritas, rencana |
+| [`CONTRACTS.md`](./CONTRACTS.md) | Struktur folder, kepemilikan file, kontrak data, nilai tetap |
+| [`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md) | Alur branch, PR, review, merge, ritme harian |
+| [`docs/features/`](./docs/features/) | Spesifikasi dan kriteria penerimaan tiap fitur |
+| [`docs/SETUP.md`](./docs/SETUP.md) | Setup per OS, troubleshooting, akses Supabase |
+| [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) | Panduan kontribusi manusia dan AI agent |
+| [`docs/ImprovementBacklog.md`](./docs/ImprovementBacklog.md) | Audit, temuan, dan rencana perbaikan |
+| [`supabase/schema.sql`](./supabase/schema.sql) | Skema, RLS, storage, grant |
+| [`supabase/seed.sql`](./supabase/seed.sql) | Data katalog awal |
 
-### Supabase
+### Batasan yang perlu diketahui
 
-- Untuk **memakai** app: semua developer cukup memakai key publik di
-  `.env.local`; tidak perlu login Supabase.
-- Untuk **mengelola** (menjalankan `supabase/schema.sql`, melihat data,
-  mengatur RLS/Storage): undang anggota lewat dashboard Supabase
-  (**Organization > Team > Invite**), memakai email akun Supabase mereka.
-- Pilih role **Developer**: cukup untuk SQL Editor, database, Auth, dan
-  Storage, tetapi tidak bisa mengubah pengaturan project/billing. Simpan
-  role **Owner/Administrator** hanya untuk 1–2 orang.
-- Undangan berlaku **24 jam**; minta anggota segera menerima. Role
-  *Read-only* dan *No-access* hanya tersedia di plan Team/Enterprise.
-- Jangan pernah membagikan **service_role key**. Aplikasi hanya membutuhkan
-  publishable/anon key yang sudah ada di `.env.local`.
+- Onboarding terpadu belum ada; pengguna bisa langsung menambah tanaman dari
+  Kebun atau Ensiklopedia.
+- Seed hanya berisi katalog 15 tanaman; belum ada akun/posting demo.
+- Google OAuth belum aktif; login utama email-password.
+- Notifikasi lokal saja dan tidak berjalan di web; uji di perangkat/Expo Go.
+- Diagnosis AI, follow, chat pribadi, laporan konten, jual-beli, dan mode
+  offline tidak termasuk lingkup.
+- Belum ada suite unit/E2E; gunakan gate lint/typecheck/build dan uji manual.
+- Beberapa perbaikan masih tertunda; lihat `docs/ImprovementBacklog.md`.
 
-## Deploy
-
-### Vercel (utama)
-
-`vercel.json` menjalankan `npx expo export -p web`, memakai `dist/` sebagai
-output, dan rewrite semua route ke `/index.html` (SPA). Environment variable
-Supabase yang sama harus ada di project Vercel (Production, Preview, dan
-Development).
-
-Production: <https://seumula-project.vercel.app>
-
-### Netlify (cadangan)
-
-`netlify.toml` dan `public/_redirects` menyediakan build command, publish
-directory, dan fallback SPA yang setara. Hubungkan repo ke Netlify dan
-tambahkan environment variable Supabase yang sama.
-
-## Menambah library native
-
-```bash
-npx expo install <package>
-```
-
-Setelah menambah library dengan kode native, buat development build ulang
-(`npx expo run:android`, `npx expo run:ios`, atau
-`eas build --profile development`) karena Expo Go hanya memuat modul bawaan.
-
-## Bantuan
+### Bantuan
 
 - Setup per OS dan error umum: [`docs/SETUP.md`](./docs/SETUP.md)
 - Aturan kontribusi: [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md)
-- Produk & prioritas: [`PRD.md`](./PRD.md)
+- Produk dan prioritas: [`PRD.md`](./PRD.md)
+- Alur Git: [`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md)
