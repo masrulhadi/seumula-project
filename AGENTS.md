@@ -45,6 +45,89 @@ This team uses both Windows and Linux/macOS. Keep everything cross-platform:
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
+## Git workflow and branching (MANDATORY)
+
+This is a collaborative team repository with strict branching and merge-history
+rules. Follow every rule below on **every** task, without exception.
+
+### 1. Branching policy
+
+- **NEVER commit or push directly to `main`.** Treat `main` as a protected
+  branch that must always stay stable. Branch protection enforces this; do not
+  try to bypass it.
+- **One feature/fix = one branch.** Always create a new branch from the latest
+  `main` before starting any task.
+- **Branch naming** (clear, descriptive prefix):
+  - `feat/<short-description>` — new feature, e.g. `feat/autentikasi-user`
+  - `fix/<short-description>` — bug fix, e.g. `fix/tampilan-navbar`
+  - `chore/<short-description>` — maintenance, configuration, refactoring,
+    e.g. `chore/update-dependensi`
+  - `docs/<topic>` — documentation only.
+
+### 2. Standard development cycle
+
+Before writing any code, make sure the local repository is in sync with `main`:
+
+1. `git checkout main`
+2. `git pull origin main`
+3. `git checkout -b <prefix>/<task-name>`
+4. Commit gradually with meaningful [Conventional Commits](https://www.conventionalcommits.org/)
+   messages, e.g. `feat: tambah validasi form login`,
+   `fix: perbaiki error saat submit`. Use `feat:`, `fix:`, `chore:`, `docs:`,
+   `ci:`.
+5. Push the feature branch: `git push -u origin <prefix>/<task-name>`
+6. Open a **Pull Request** targeting `main`.
+
+Never squash your commits into one "because the history is long" — the small
+commits are the record of the work.
+
+### 3. Merge strategy (keep the Git graph readable)
+
+- **Preserve the branching graph.** The Git history must show feature branches
+  forking off and merging back into `main`. A flat/linear history is a violation.
+- **Squash merge and rebase merge are FORBIDDEN** when merging a PR into `main`.
+- Always merge the Pull Request with **Create a merge commit** (`--no-ff`).
+  The repository is configured so this is the only allowed method:
+  `allow_merge_commit=true`, `allow_squash_merge=false`,
+  `allow_rebase_merge=false`.
+- Never use `git rebase`, `git merge --squash`, or fast-forward when integrating
+  into `main`.
+- If merging locally through the terminal — **only when the owner explicitly
+  allows it** — always pass the `--no-ff` flag:
+
+  ```bash
+  git checkout main
+  git pull origin main
+  git merge --no-ff <branch-name>
+  git push origin main
+  ```
+
+- Delete the feature branch (head branch) after the PR is merged into `main`.
+  Do not leave stale local or remote branches behind; `main` should be the only
+  long-lived branch.
+
+### 4. Conflict prevention
+
+- If `main` receives new commits while a feature is still in progress, update
+  the feature branch by **merging `main` into it** — never by rebasing:
+
+  ```bash
+  git checkout <prefix>/<task-name>
+  git merge main
+  # resolve any conflicts locally, then:
+  git push origin <prefix>/<task-name>
+  ```
+
+- Resolve conflicts locally and push again **before** merging the PR. Never
+  resolve conflicts by editing `main` directly.
+- Re-run `npm run check` after resolving conflicts.
+- Keep PRs small (ideally under 400 lines) so conflicts stay rare and easy.
+
+### Reference
+
+`GIT-WORKFLOW.md` is the human-facing version of these rules. If they ever
+disagree, this section wins and `GIT-WORKFLOW.md` must be updated in the same PR.
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
