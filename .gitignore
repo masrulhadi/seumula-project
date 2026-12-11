@@ -53,4 +53,7 @@ $RECYCLE.BIN/
 # generated native folders
 /ios
 /android
+
+# Supabase CLI (link state, local db, port cache)
 supabase/.temp/
+supabase/.branches/
