@@ -5,8 +5,11 @@ kontributor, baik manusia maupun **AI agent**, bekerja dengan konsisten, aman,
 dan cepat.
 
 Repo: `seumula-project` — Expo SDK 58 + Expo Router + Supabase + web (Vercel)
-+ mobile. Dokumen produk ada di [`../PRD.md`](../PRD.md), kontrak teknis di
-[`../CONTRACTS.md`](../CONTRACTS.md), alur Git di
++ mobile. Dokumen produk adalah
+[`../SEUMULA_FEATURE_SPECIFICATION.md`](../SEUMULA_FEATURE_SPECIFICATION.md)
+(sumber kebenaran), ringkasan di [`../PRD.md`](../PRD.md), kontrak teknis di
+[`../CONTRACTS.md`](../CONTRACTS.md), rencana pengerjaan di
+[`../PLAN.md`](../PLAN.md), alur Git di
 [`../GIT-WORKFLOW.md`](../GIT-WORKFLOW.md).
 
 ---
@@ -14,11 +17,14 @@ Repo: `seumula-project` — Expo SDK 58 + Expo Router + Supabase + web (Vercel)
 ## 1. Gambaran singkat
 
 - **Mobile + Web**: satu codebase Expo (React Native 0.88 + react-native-web
-  0.21, SDK 58).
+  0.21, SDK 58). Stack tidak berubah; arah Laravel di draft spesifikasi awal
+  dibatalkan (lihat spesifikasi §0).
 - **Routing**: Expo Router (file-based di `src/app/`). Satu file `*.tsx` =
   satu screen/route; `_layout.tsx` = navigator.
 - **Data**: Supabase (`@supabase/supabase-js`) — Postgres, Auth, Storage.
-  Skema: 8 tabel di [`../supabase/schema.sql`](../supabase/schema.sql).
+  Skema di [`../supabase/schema.sql`](../supabase/schema.sql). Tabel MVP baru
+  (`post_images`, `plant_stories`, `questions`, `answers`, `notifications`,
+  `reports`, dst.) ditambahkan bertahap sesuai `PLAN.md`.
 - **Deploy web**: `npx expo export -p web` → `dist/` → Vercel
   (`vercel.json`). Fallback: Netlify (`netlify.toml` + `public/_redirects`).
 - **Lingkungan**: Windows, macOS, dan Linux. CI menjalankan lint/typecheck di
@@ -66,6 +72,8 @@ Jika ada perubahan kode, pastikan:
 - [ ] Sudah dicoba di platform yang relevan (web dan/atau Expo Go)
 - [ ] Perubahan skema/data Supabase masuk lewat `supabase/schema.sql`
       (idempotent) + dokumentasi README
+- [ ] Fitur sesuai `SEUMULA_FEATURE_SPECIFICATION.md` §6 (MVP) atau §5.1
+      (tahap 2); bukan fitur di luar lingkup
 - [ ] Tidak ada secret / `.env.local` yang ikut ter-commit
 
 Jika gagal, **jangan** commit/merge; beri tahu kontributor dengan detail error.
@@ -74,15 +82,14 @@ Jika gagal, **jangan** commit/merge; beri tahu kontributor dengan detail error.
 
 ## 4. Kontrak kode (konvensi & platform)
 
-1. **Strict TypeScript**. Hindari `any` kecuali benar-benar perlu.
-2. **Path alias**: gunakan `@/…` untuk kode di `src/` (mis.
+1. **Strict TypeScript**. Hindari `any` kecuali benar-benar perlu.2. **Path alias**: gunakan `@/…` untuk kode di `src/` (mis.
    `@/lib/supabase`), dan `@/assets/…` untuk aset.
 3. **Env var**: prefix **harus** `EXPO_PUBLIC_`, akses **static** lewat dot
    notation: `process.env.EXPO_PUBLIC_SUPABASE_URL`. Hindari
    `process.env['X']` / destructuring.
 4. **Supabase**: pakai client dari `src/lib/supabase.ts`; komponen tidak
    memanggil Supabase langsung, semua lewat `src/services/`. Auth/session
-   mengikuti kebutuhan PRD F1.1; jangan mengubah flag auth tanpa PR ke
+   mengikuti spesifikasi §4.1; jangan mengubah flag auth tanpa PR ke
    Anggota 1.
 5. **Web + Mobile**: setiap komponen UI harus **work di web maupun mobile**.
    Gunakan `Platform.OS === "web"` untuk API browser, `SafeAreaView` dari
@@ -112,11 +119,14 @@ mengubah file milik anggota lain tanpa izin/pemiliknya.
 - Format wajib: tabel + `enable row level security` + policy + `grant` +
   storage + seed — semua **idempotent** (`if not exists`, `drop policy if
   exists`, insert ber-guard).
-- Tabel: `profiles`, `plant_catalog`, `user_plants`, `care_schedules`,
-  `care_logs`, `community_posts`, `post_comments`, `post_likes`.
+- Tabel saat ini: `profiles`, `plant_catalog`, `user_plants`, `care_schedules`,
+  `care_logs`, `community_posts`, `post_comments`, `post_likes`. Tabel MVP
+  berikutnya dan siapa yang mengusulkan ada di `PLAN.md` modul 0–5.
 - Setelah ubah skema: jalankan via Supabase SQL Editor, lalu Anggota 1
   membuat ulang `src/types/database.ts`. Jangan mengubah tabel langsung di
   dashboard tanpa memperbarui `schema.sql`.
+- Otorisasi **wajib** lewat RLS (`is_moderator()`, `is_admin()`), bukan hanya
+  menyembunyikan tombol. Peran pengguna ada di `profiles.role`.
 
 ---
 
@@ -160,6 +170,7 @@ mengubah file milik anggota lain tanpa izin/pemiliknya.
 - ❌ Tidak mengaktifkan kembali auth/RLS/kebijakan tanpa requirement.
 - ❌ Tidak mengubah skema Supabase di luar `supabase/schema.sql`.
 - ❌ Tidak mengedit `ios/` / `android/` manual.
+- ❌ Tidak menambah tombol/menu yang belum punya aksi (spesifikasi §10).
 - ❌ Tidak mematikan guardrail CI/lint/typecheck.
 - ❌ Tidak membuka PR dengan CI gagal atau typecheck error.
 - ❌ Tidak menambah skrip `package.json` yang hanya jalan di Linux/macOS.

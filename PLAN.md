@@ -1,350 +1,199 @@
-# PLAN — Sisa Pekerjaan Seumula sampai Selesai
+# PLAN — Rencana Pengerjaan Seumula sampai MVP selesai
 
-Dokumen ini berisi rencana penyelesaian proyek: apa yang sudah beres, apa yang
-masih tersisa, urutan pengerjaannya, dan siapa/APA yang dibutuhkan untuk tiap
-butir. Disusun setelah verifikasi ulang kode dan database live pada
-11 Desember 2026 — `docs/ImprovementBacklog.md` hasil audit sebelumnya sudah
-sebagian usang (lihat §1).
+Dokumen ini adalah rencana eksekusi. Acuan **apa** yang dibangun ada di
+[`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md); di
+sini dijelaskan **urutannya, siapanya, dan cara mengujinya**.
 
-Sumber kebenaran produk tetap `PRD.md`, teknis di `CONTRACTS.md`, skema di
-`supabase/schema.sql`, aturan Git di `AGENTS.md` (mengalahkan
-`GIT-WORKFLOW.md` bila berbeda).
+Versi: 2.0 · 11 Desember 2026 · menggantikan rencana v1 (Expo-only).
 
 ---
 
-## 0. Definisi "selesai"
+## 0. Dasar keputusan
 
-Mengikuti `PRD.md` §9. Proyek dinyatakan selesai bila seluruh butir berikut
-terpenuhi:
-
-- [ ] Alur utama `PRD.md` §5 (1–4) berjalan saat dicoba di **Expo Go** di HP.
-- [ ] Setiap fitur punya *loading / empty / error state*.
-- [ ] `npm run lint` dan `npm run typecheck` bersih.
-- [ ] `npm run build:web` sukses (dan di-gate CI, lihat Q5).
-- [ ] Tidak ada rahasia di kode.
-- [ ] Semua PR sudah di-merge ke `main` dengan merge commit.
-- [ ] 15 checklist penerimaan di `docs/features/*.md` dicentang.
-- [ ] Nomor `B1`–`B5` dan `Q1`–`Q4` di bawah tertutup.
-- [ ] Deploy Vercel terbaru berjalan, demo sudah dilatih.
-
-Selama masih ada butir 🔴 di bawah, proyek **belum** siap demo.
+- Stack terkunci: **Expo + React Native + Supabase** (spesifikasi §0). Laravel
+  tidak dipakai.
+- MVP mengikuti **spesifikasi §6 apa adanya, termasuk admin panel**.
+- Tambahan MVP: reminder yang bisa diatur, notifikasi in-app, reset password,
+  akun privat.
+- Di luar MVP: Google OAuth, follow, bookmark, feed populer, komentar berjenjang,
+  Knowledge Search semantik, seluruh Tahap 3.
 
 ---
 
-## 1. Status saat dokumen ini ditulis
+## 1. Status repositori saat ini
 
 | Aspek | Kondisi |
 | --- | --- |
-| `main` | `8137dab` (merge PR #19), working tree bersih, tidak ada PR terbuka |
-| Fitur inti | Lengkap: auth, Kebun Saya, pengingat, feed, ensiklopedia, komentar, jawaban terbaik, profil publik, jurnal |
+| `main` | `d8cf0cb` (PR #20 merge), working tree bersih |
+| Tabel | 8 tabel lama: `profiles`, `plant_catalog`, `user_plants`, `care_schedules`, `care_logs`, `community_posts`, `post_comments`, `post_likes` |
+| Kode | Auth, Kebun, Pengingat (jadwal tetap), Feed (filter label), Ensiklopedia, Komentar, Jawaban terbaik, Profil, Jurnal, floating tab bar |
+| Skema MVP belum ada | `post_images`, `post_categories`, `tags`, `post_tags`, `plant_stories`, `questions`, `answers`, `notifications`, `reports` |
+| Kolom baru belum ada | `profiles.bio/display_name/is_private/role`, `user_plants.condition_status/description/acquired_at`, `plant_catalog` (famili, asal, media, propagasi, hama) |
 | CI | `lint`, `typecheck`, `windows-checks` (tanpa `build:web`) |
-| Web | `https://seumula-project.vercel.app` HTTP 200, judul masih `seumula-project` |
-| DB live | 8/8 tabel bisa dibaca sebagai `authenticated`; `plant_catalog` **gagal** sebagai `anon` (lihat B1) |
-| Perangkat | **Belum pernah** dijalankan di Expo Go (lihat B5) |
-| Data demo | Hanya 15 baris katalog; belum ada akun/posting contoh (lihat B2) |
-| Google OAuth | Belum ada kode (`signInWithOAuth` = 0 kemunculan) |
+| Perangkat | Belum pernah diuji di Expo Go |
+| Data demo | Hanya 15 baris katalog |
 
-### Klaim backlog yang terbukti SUDAH beres
+### 1.1 Defect yang harus ditutup sebelum fitur baru
 
-Jangan dikerjakan ulang:
+Ditemukan lewat verifikasi langsung ke database live dan kode.
 
-| Backlog | Bukti |
-| --- | --- |
-| P0-1 (floating nav, bagian kode) | PR #16, `src/components/ui/FloatingTabBar.tsx` |
-| P0-3 (padding dobel feed) | `community.tsx:115` + `styles.list` `paddingBottom: 0` |
-| P1-1 (filter feed per label — "Could") | `community.tsx:30-34`, chips `Semua/Pamer/Tanya/Tips` |
-| Aturan Git + merge commit | PR #18, #19 |
+| ID | Masalah | Bukti | Ukuran |
+| --- | --- | --- | --- |
+| D1 | `plant_catalog` tidak bisa dibaca role `anon` (401) | `schema.sql` hanya `grant select ... to authenticated`, policy menargetkan `anon` | S |
+| D2 | `createPlant` tidak atomik (tanaman bisa tersimpan tanpa jadwal) | `src/services/plants.ts` insert lalu `createDefaultSchedules` tanpa transaksi | M |
+| D3 | `best_comment_id` bisa menunjuk komentar posting lain | `src/services/comments.ts` + FK di `schema.sql` | M |
+| D4 | Username case-sensitive; pola berbeda antara register & profil | `schema.sql`, `register.tsx`, `profile.tsx` | M |
+| D5 | CI tidak menjalankan `build:web` | `.github/workflows/ci.yml` | S |
+| D6 | Judul web & identitas aplikasi masih slug | `app.json`, `<title>` Vercel | S |
+| D7 | `post/new` menelan error daftar tanaman | `src/app/post/new.tsx` | S |
+| D8 | `updateProfile` bisa gagal setelah DB sukses | `src/services/profiles.ts` | S |
+| D9 | Janji "dijadwalkan 08.00" tanpa cek izin | `src/app/(tabs)/index.tsx` | S |
 
-### Klaim backlog yang MASIH terbukti
-
-P0-2 (keyboard tab bar), P0-4, P0-5, P0-6, P0-7, P1-2, P1-3, P1-4, P1-5,
-P1-6, P1-7, P1-8, P1-9, P1-10, dan seluruh P2. Detail di bawah.
-
----
-
-## 2. 🔴 Blokir demo — wajib sebelum latihan demo
-
-### B1. `plant_catalog` tidak bisa dibaca sebelum login
-
-- **Bukti (live, 11 Des 2026):**
-  `GET /rest/v1/plant_catalog?select=id&limit=1` dengan anon key → `401`,
-  kode `42501`, hint: *Grant the required privileges to the current role with
-  `GRANT SELECT ON public.plant_catalog TO anon`*.
-- **Akar masalah:** `supabase/schema.sql:248` hanya
-  `grant select on public.plant_catalog to authenticated;`, sedangkan policy
-  `catalog_select` menargetkan role `anon`. Jadi Ensiklopedia tidak bisa
-  dibuka pengunjung yang belum login.
-- **Perbaikan:**
-  1. Tambah `grant select on public.plant_catalog to anon;` di
-     `supabase/schema.sql` (dekat baris 246–254).
-  2. Jadikan migrasi tersendiri di `supabase/migrations/` agar project live
-     yang sudah ada ikut terperbarui.
-  3. Jalankan di project live (`supabase db push` atau SQL Editor).
-  4. Verifikasi ulang dengan anon key sampai `200`.
-- **Ukuran:** S (1 baris + 1 file migrasi).
-- **Branch:** `fix/grant-catalog-anon`.
-
-### B2. Data demo belum ada
-
-- **Fakta:** `supabase/seed.sql` hanya 15 baris `plant_catalog` (idempoten).
-  Belum ada akun contoh, posting, komentar, suka, atau tanaman contoh.
-- **Risiko:** feed dan profil publik kosong saat demo (`PRD.md` §10 sudah
-  menyebut ini sebagai risiko utama).
-- **Perbaikan:**
-  - Pisahkan fixture di `supabase/demo/` (bukan di `seed.sql`) agar seed
-    produksi tetap bersih.
-  - Isi minimal: 3 akun demo (mis. Sari, Dika, + 1), 10–15 posting campuran
-    `pamer`/`tanya`/`tips`, komentar, satu posting dengan jawaban terbaik,
-    beberapa suka, dan tanaman + jadwal per akun.
-  - Script harus **repeatable** (idempoten / bisa di-reset).
-  - **Jangan commit kredensial.** Akun demo dikelola tim via admin Supabase
-    atau script lokal yang membaca `.env`.
-- **Ukuran:** M.
-
-### B3. `createPlant` tidak atomik (backlog P0-4)
-
-- **Fakta:** `src/services/plants.ts:106` — insert `user_plants` lalu panggil
-  `createDefaultSchedules` tanpa transaksi.
-- **Risiko:** jadwal gagal → tanaman sudah tersimpan tapi form bilang gagal →
-  retry membuat tanaman ganda.
-- **Perbaikan:** RPC Postgres `create_plant_with_schedules` yang melakukan
-  insert tanaman + jadwal dalam satu transaksi, dengan validasi pemilik
-  (`auth.uid()`). Service memanggil RPC itu, `createDefaultSchedules` tetap
-  dipakai untuk alur lain jika ada.
-- **Ukuran:** M (SQL + service + type).
-
-### B4. Jawaban terbaik bisa menunjuk komentar posting lain (P0-5)
-
-- **Fakta:** `src/services/comments.ts:119` (`markBestAnswer`) meng-update
-  `best_comment_id` tanpa memastikan komentar tersebut milik `postId` yang
-  sama. FK di `supabase/schema.sql:96-100` hanya merujuk id komentar.
-- **Perbaikan:**
-  1. Cek di service: `select post_id from post_comments where id = ...` lalu
-     bandingkan sebelum update (jaring pertama, pesan jelas).
-  2. Constraint/trigger DB yang menolak `best_comment_id` yang bukan milik
-     posting tersebut (jaring kedua, tahan API langsung).
-- **Ukuran:** M (SQL + service).
-
-### B5. Uji di Expo Go belum pernah dilakukan
-
-- **Fakta:** `PRD.md` §9 menetapkan DoD = "kriteria penerimaan terpenuhi saat
-  dicoba di Expo Go". Ke-15 checklist di `docs/features/*.md` masih `[ ]`.
-  Audit sebelumnya juga mencatat "Perangkat / Expo Go: belum dijalankan".
-- **Yang harus diuji di HP minimal:**
-  1. Daftar → konfirmasi email → masuk → tambah tanaman pertama → jadwal
-     otomatis muncul.
-  2. Izin notifikasi: diterima *dan* ditolak (tidak boleh error).
-  3. Keyboard: form Profil tidak tertutup tab bar (P0-2) — pastikan
-     `FloatingTabBar` benar-benar merespons `tabBarHideOnKeyboard`, atau
-     tambahkan penanganan eksplisit.
-  4. Unggah foto (kamera/galeri) via `expo-image-picker`.
-  5. Feed: gulir ke bawah memuat halaman berikutnya.
-  6. Posting `Tanya` → komentar dari akun lain → tandai Jawaban Terbaik.
-  7. Hapus tanaman → jadwal & notifikasi ikut hilang.
-  8. Rotasi layar, ukuran kecil (mis. 320×568), dan state kosong/loading/error.
-- **Keluaran:** centang 15 checklist di `docs/features/*.md` lewat PR `docs/`.
-- **Ukuran:** M (waktu, bukan kode).
+D3, D7, dan D8 akan ikut terselesaikan saat modul terkait ditulis ulang — cukup
+ditutup di PR modul masing-masing, bukan PR terpisah, kecuali D3 (butuh
+constraint skema lebih dulu).
 
 ---
 
-## 3. 🟠 Kualitas sebelum rilis
+## 2. Urutan modul
 
-### Q1. Username case-sensitive & pola tidak seragam (P0-6)
+Aturan umum: satu modul = satu atau beberapa branch, tiap PR < 400 baris,
+review sebelum lanjut. Modul berikutnya boleh dimulai setelah tabel modul ini
+masuk `main`, tidak perlu menunggu UI selesai.
 
-- `supabase/schema.sql:17`: `username text not null unique` (case-sensitive)
-  → `Sari` dan `sari` bisa berdampingan.
-- Register: `src/app/(auth)/register.tsx:10` pola huruf kecil/angka/`_`.
-  Profil: `src/app/(tabs)/profile.tsx:27` mengizinkan huruf besar dan titik.
-- **Perbaikan:** cek data duplikat dulu, tambah unique index
-  `lower(username)`, lalu satukan satu validator (pola + pesan) dipakai di
-  register dan profil. Perbarui `CONTRACTS.md` bila aturan berubah.
-- **Ukuran:** M.
+### Modul 0 — Fondasi skema & gate (Anggota 1)
 
-### Q2. `post/new` menelan error daftar tanaman (P1-1)
+- [ ] Fix D1 (grant anon), D2 (RPC `create_plant_with_schedules`), D3
+      (constraint/trigger `best_comment_id` sesuai `post_id`).
+- [ ] Fix D4 (unique index `lower(username)` + satu validator bersama).
+- [ ] Fix D5 (job `build:web` di CI) & D6 (identitas app/web).
+- [ ] Skema inti: `post_images`, `post_categories` (+ 7 kategori awal),
+      `tags`, `post_tags`, `notifications`, `reports`.
+- [ ] Fungsi RLS `is_moderator()`, `is_admin()` + policy panel admin.
+- [ ] Kolom `profiles`: `bio`, `display_name`, `is_private`, `role`.
+- [ ] `src/lib/guard.ts` (`getMyRole`, `<AdminGuard />`).
+- [ ] `<ContentBadge />` di `components/ui/`.
+- [ ] Regenerasi `src/types/database.ts`.
+- [ ] `docs/ERD.md`.
 
-- `src/app/post/new.tsx` — `catch` kosong saat `listMyPlants` gagal; layar
-  menampilkan "Belum ada tanaman" padahal data gagal dimuat.
-- **Perbaikan:** simpan state `error`, tampilkan pesan + tombol coba lagi, dan
-  tetap izinkan posting tanpa tanaman setelah error diakui.
-- **Ukuran:** S.
+**Uji:** migrasi dijalankan di project live; anon read `plant_catalog` → 200;
+anon/user tidak bisa menulis tabel baru; `npm run verify` hijau di Windows.
 
-### Q3. `updateProfile` bisa gagal setelah DB sukses (P1-8)
+### Modul 1 — Auth, Profil, Privasi, Peran (Anggota 1)
 
-- `src/services/profiles.ts` memanggil `supabase.auth.updateUser` tanpa
-  try/catch. Jika langkah itu gagal, fungsi melempar padahal profil sudah
-  tersimpan.
-- **Perbaikan:** jadikan sinkronisasi metadata auth *best-effort* (tangkap
-  error, jangan gagalkan seluruh operasi), pastikan layar membaca dari DB
-  sebagai sumber kebenaran.
-- **Ukuran:** S.
+- [ ] `/forgot-password` dan `/reset-password` (Supabase `resetPasswordForEmail`
+      + deep link `seumulaproject://`). **Wajib diisi di Supabase Dashboard:
+      Redirect URL.**
+- [ ] `/settings`: bio, nama tampilan, avatar, toggle **akun privat**.
+- [ ] RLS membaca `is_private`: konten pemilik privat tidak dikembalikan ke
+      pengguna lain.
+- [ ] Perbarui D8 (metadata auth best-effort).
 
-### Q4. Janji notifikasi tanpa cek izin (P1-9)
+**Uji:** email reset sampai atur ulang; gambar profil tersimpan; akun privat
+tidak terlihat di `/user/[id]` akun lain.
 
-- `src/app/(tabs)/index.tsx:84` menampilkan "Pengingat lokal dijadwalkan pukul
-  08.00..." tanpa mengecek izin/status.
-- **Perbaikan:** tampilkan status izin aktual, atau ubah kalimat menjadi
-  "pengingat diatur saat aplikasi dibuka". Jendela 7 hari & batas 60 tetap
-  keputusan yang diakui (`services/notifications.ts`).
-- **Ukuran:** S.
+### Modul 2 — Community (Anggota 2)
 
-### Q5. CI belum menjalankan `build:web` (P1-2)
+- [ ] Skema foto: `post_images`; ubah `services/posts.ts` ke satu posting →
+      banyak foto (perhatikan migrasi data lama `image_url`).
+- [ ] `post_categories` dipakai di feed, filter, form.
+- [ ] CRUD lengkap: **ubah posting** (`/post/[id]/edit`).
+- [ ] Tag: `tags`, `post_tags`, input hashtag di form, filter tag.
+- [ ] Pencarian kata kunci feed.
+- [ ] "Salin tautan" (clipboard) pada detail posting.
+- [ ] Laporan konten: tombol di detail → `reports` (target `post`).
+- [ ] `pushNotification` dipanggil saat like/komentar.
 
-- `.github/workflows/ci.yml` hanya `lint`, `typecheck`, `windows-checks`.
-- **Perbaikan:** tambah job `build:web` di Ubuntu, jalan pada `pull_request`
-  dan push `main`. Bisa digabung dengan `check` agar hemat waktu.
-- **Ukuran:** S.
+**Uji:** buat posting 3 foto → tampil carousel → ubah → hapus; filter kategori &
+tag; akun lain tidak bisa mengubah posting orang.
 
-### Q6. Identitas aplikasi & judul web belum final (P1-3)
+### Modul 3 — Stories & Questions & Notifikasi (Anggota 3)
 
-- `app.json`: `name`/`slug` = `seumula-project`, belum ada
-  `android.package` / `ios.bundleIdentifier`.
-- Web: `<title>seumula-project</title>` (dicek live).
-- **Perbaikan:** tetapkan package/bundle ID sebelum EAS build/release, lalu set
-  judul/deskripsi web yang ber-brand. Cek `web.name` / `web.shortName` yang
-  didukung SDK terpasang (lihat `https://docs.expo.dev/versions/v<SDK>.0.0/`).
-- **Ukuran:** S.
+- [ ] Skema `plant_stories`, `questions`, `answers`.
+- [ ] `/story/new` dan `/story/[id]` (judul, tanaman, kondisi, proses, hasil,
+      status hasil, foto, tag, suka, komentar).
+- [ ] `/question/new` dan `/question/[id]` (judul, deskripsi, tanaman,
+      kategori, foto, jawaban, tanda "membantu" → `best_answer_id`).
+- [ ] Transisi status pertanyaan otomatis: `belum_dijawab` →
+      `sedang_didiskusikan` → `terjawab` → `ditutup`.
+- [ ] `/notifications`: daftar, tandai dibaca, hapus, badge jumlah belum dibaca.
+- [ ] Laporan konten untuk story/question/answer.
 
-### Q7. Onboarding belum ada (P1-10)
+**Uji:** status berubah sesuai aturan; `best_answer_id` ditolak bila bukan milik
+pertanyaan tersebut; notifikasi muncul untuk penjawab saat jawabannya ditandai.
 
-- `PRD.md` §5 alur 1: daftar → tambah tanaman pertama → jadwal otomatis →
-  izin notifikasi. Setelah login langsung masuk tab, tanpa panduan.
-- **Perbaikan minimal:** panduan sekali jalan (modal) di layar Beranda untuk
-  pengguna tanpa tanaman, atau nyatakan eksplisit bahwa demo langsung ke tab.
-  Jangan menambah fitur besar.
-- **Ukuran:** M.
+### Modul 4 — Personal Garden, Growth Journey, Reminder (Anggota 4)
 
-### Q8. Validasi teks di database tipis (P1-7)
+- [ ] Kolom `user_plants`: `condition_status`, `description`, `acquired_at`,
+      `category`.
+- [ ] `/garden`: cari, filter status, urutkan.
+- [ ] `/reminder/new` & `/reminder/[id]`: pilih jenis (`water`, `fertilize`,
+      `prune`, `repot`, `mist`, `other`), tanggal mulai, pengulangan — **user
+      menentukan sendiri**, termasuk menghapus. Hapus kalimat "hapus lalu
+      tambahkan ulang".
+- [ ] Growth Journey: bandingkan foto sebelum/sesudah; bagikan log ke komunitas.
+- [ ] Beranda: pengingat hari ini + linimasa terbaru (`<PostCard>` dari modul 2).
+- [ ] Tutup D9 (status izin notifikasi dinamis).
 
-- `community_posts.content` dan `post_comments.content` hanya `not null`
-  (`schema.sql:77`, `:89`); batas panjang hanya di service/UI.
-- **Perbaikan:** tambah `CHECK (length(btrim(content)) BETWEEN 1 AND n)` dan
-  batas setara untuk `notes`. Cek data existing dulu.
-- **Ukuran:** S.
+**Uji:** pengingat buatan pengguna memicu notifikasi lokal di HP; menghapus
+tanaman menghapus jadwal & notifikasi.
 
-### Q9. Profil publik membatasi 20 posting tanpa pagination (P1-5)
+### Modul 5 — Ensiklopedia & Admin (Anggota 5)
 
-- `listPostsByUser` di `src/services/posts.ts` default `limit = 20`, dipanggil
-  tanpa limit di `/user/[id]`. Label jumlah bisa menyesatkan.
-- **Perbaikan:** pagination/"Lihat semua", atau terima batas 20 secara
-  eksplisit dan sesuaikan label.
-- **Ukuran:** M.
+- [ ] Kolom `plant_catalog`: `family`, `origin`, `description`, `soil_mix`,
+      `propagation`, `common_issues`, `category`.
+- [ ] Ensiklopedia: filter kategori, penanda "Referensi" (`<ContentBadge />`).
+- [ ] Seed data spesies diperluas (minimal 20), **tanpa mengarang klaim medis**.
+- [ ] `/(admin)`: dashboard ringkasan, kategori, pengelolaan ensiklopedia,
+      laporan, pengguna (ubah peran).
+- [ ] RLS admin diperketat: hapus/sembunyikan konten oleh moderator/admin.
 
-### Q10. Logika tanggal & notifikasi terduplikasi (P1-4)
+**Uji:** akun `user` tidak bisa membuka `/admin`; `moderator` bisa menindak
+laporan; `admin` bisa mengelola kategori.
 
-- Parsing `YYYY-MM-DD`, jam 08.00, dan hitung selisih hari tersebar di
-  `src/services/care.ts` dan `src/services/notifications.ts`.
-- **Perbaikan:** ekstrak helper ke `src/lib/date` (parse date-only, tambah hari,
-  selisih kalender, pukul 08.00 lokal) dan pakai di keduanya. Pertahankan
-  perilaku existing; uji sebelum/sesudah.
-- **Ukuran:** M.
+### Modul 6 — Data demo, QA perangkat, rilis
 
----
-
-## 4. 🟡 P2 — cleanup, dokumentasi, perbaikan kecil (bisa satu PR)
-
-Judul PR yang disarankan: `chore/cleanup-backlog-p2`.
-
-- [ ] **Dead code:** `FeaturePlaceholder` dan `RouteStub` — terverifikasi nol
-      pemakaian selain definisi & export di `src/components/ui/index.ts`.
-      Hapus atau pakai dengan sengaja.
-- [ ] **Parameter `query` di `listCatalog`** tidak dipakai layar — pakai atau
-      hapus.
-- [ ] **Tautan dokumentasi:** `PRD.md:3` menunjuk `features/...`, file ada di
-      `docs/features/`. Perbaiki.
-- [ ] **A11y label:** `Input` menampilkan label sebagai `Text` tanpa
-      menghubungkan ke `TextInput`. Tambah `accessibilityLabel` atau
-      `nativeID` + `labelledby`, lalu uji screen reader.
-- [ ] **Storage orphans:** mengganti/menghapus foto tidak menghapus objek lama.
-      Pertimbangkan hapus *best-effort* setelah DB sukses.
-- [ ] **`CareScheduleEditor.tsx:203`** menyarankan "Hapus lalu tambahkan ulang"
-      padahal tidak ada UI hapus/tambah jadwal. Ubah kalimat atau tambahkan
-      pengelolaan jadwal.
-- [ ] **`src/lib/upload.ts:22`:** komentar di baris yang sama dengan fungsi —
-      pindahkan ke baris sendiri.
+- [ ] `supabase/demo/`: 3 akun, ≥10 posting, cerita, pertanyaan + jawaban,
+      tanaman + pengingat. Idempoten, **tanpa kredensial di repo**.
+- [ ] Uji Expo Go: alur A–E, izin notifikasi (terima & tolak), keyboard tidak
+      tertutup tab bar, rotasi, 320×568, state kosong/loading/error.
+- [ ] Centang seluruh §12 spesifikasi; perbarui `docs/features/*.md`.
+- [ ] Deploy ulang Vercel.
+- [ ] Hapus `docs/ImprovementBacklog.md` yang sudah digantikan `PLAN.md`, atau
+      tandai arsip.
 
 ---
 
-## 5. ⚪ Opsional / perlu keputusan terbuka
+## 3. Pengerjaan paralel
 
-### K1. RLS `user_plants` terlalu terbuka (P1-6 + backlog §7)
+| Minggu | Anggota 1 | Anggota 2 | Anggota 3 | Anggota 4 | Anggota 5 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Modul 0 | tunggu skema → siapkan UI | tunggu skema → wireframe | tunggu skema | tambah seed katalog |
+| 2 | Modul 1 | Modul 2 | Modul 3 | Modul 4 | Modul 5 |
+| 3 | bantu QA | Modul 6 (demo) | QA | Modul 6 (demo) | Modul 6 (admin demo) |
 
-- `schema.sql:173-176`: policy `plants_select` `using (true)` untuk semua user
-  authenticated — setiap user login bisa membaca seluruh baris via API.
-- **Perlu keputusan produk:** profil publik memang mengekspos semua tanaman,
-  atau hanya yang aman dipublikkan? Jika semua → dokumentasikan; jika tidak →
-  sempitkan policy atau pakai view khusus profil publik.
-- **Status:** menunggu jawaban pemilik produk.
-
-### K2. Google OAuth
-
-- Belum ada kode. Sesuai `PRD.md` §2: hanya jika semua fitur lain selesai.
-- **Status:** ditunda sampai 🟠 selesai.
-
-### K3. EAS build / APK
-
-- `PRD.md` §2: "Demo Expo Go. Build APK/TestFlight hanya jika waktu sisa".
-- Butuh Q6 (bundle ID) selesai lebih dulu.
-- **Status:** opsional.
-
-### K4. Kebijakan approval PR
-
-- Saat ini `main` mewajibkan 1 approval, tetapi pemilik adalah satu-satunya
-  reviewer sehingga tidak bisa menyetujui PR sendiri → merge memakai
-  `--admin`.
-- **Pilihan:** turunkan `required_approving_review_count` ke 0, atau anggap
-  `--admin` sebagai kebijakan resmi tim. Perlu keputusan.
-- **Status:** menunggu jawaban.
-
-### K5. Token Supabase yang pernah tersalin di chat
-
-- Token akses Supabase (`sbp_...`) sempat ditempel di percakapan. Belum
-  dikonfirmasi dicabut.
-- **Tindakan:** cabut di <https://supabase.com/dashboard/account/tokens> dan
-  buat token baru bila masih dibutuhkan. **Jangan**, simpan token di repo.
+Modul 0 adalah **penghambat** — usahakan selesai dalam 2 hari kerja dan
+di-merge sebelum anggota lain menulis kode yang menyentuh tabel baru. Jika
+belum, anggota lain boleh menyiapkan UI dengan data mock.
 
 ---
 
-## 6. Urutan kerja & ukuran
-
-| Urut | Item | Ukuran | Branch | Bergantung pada |
-| --- | --- | --- | --- | --- |
-| 1 | B1 grant `plant_catalog` | S | `fix/grant-catalog-anon` | izin user |
-| 2 | B3 + B4 + Q8 (integritas DB) | M | `fix/integritas-data-kebun-komentar` | 1 |
-| 3 | B2 data demo | M | `chore/seed-demo` | 2 |
-| 4 | B5 uji Expo Go + centang checklist | M | `docs/checklist-penerimaan` | 3 |
-| 5 | Q2 + Q3 + Q4 (perbaikan layar) | S | `fix/error-state-profil-notifikasi` | — |
-| 6 | Q1 validator username | M | `fix/username-konsisten` | 2 |
-| 7 | Q5 CI build web | S | `ci/build-web` | — |
-| 8 | Q6 identitas app & web | S | `chore/identitas-aplikasi` | — |
-| 9 | Q7 onboarding | M | `feat/onboarding-singkat` | 4 |
-| 10 | Q9 pagination profil publik | M | `feat/pagination-profil` | — |
-| 11 | Q10 helper tanggal | M | `chore/helper-tanggal` | 4 |
-| 12 | §4 semua P2 | S | `chore/cleanup-backlog-p2` | — |
-| 13 | K1 keputusan RLS → implementasi | S/M | `fix/rls-user-plants` | jawaban produk |
-| 14 | Deploy Vercel + latihan demo | S | — | 1–12 |
-
-Setiap langkah: buat branch dari `main` terbaru, commit kecil dengan
-Conventional Commits, PR, merge dengan **merge commit** (`--no-ff`), hapus
-branch head. Bila `main` berubah di tengah jalan, `git merge main` ke dalam
-branch sendiri (bukan rebase). Re-run `npm run check` setelah resolve konflik.
-
----
-
-## 7. Risiko yang perlu dijaga
+## 4. Risiko
 
 | Risiko | Mitigasi |
 | --- | --- |
-| Demo kosong karena tidak ada data | B2 sebelum latihan demo |
-| Ensiklopedia gagal sebelum login | B1, verifikasi anon 200 |
-| Notifikasi tidak muncul di Expo Go | Uji B5 lebih awal; layar "Tugas Hari Ini" tetap jadi cadangan demo |
-| Tab bar tertutup keyboard di HP | Uji B5 poin 3; tambah penanganan eksplisit bila perlu |
-| Migrasi SQL merusak data live | Uji migrasi di lokal/DB cabang, cek duplikat sebelum unique index |
-| Perubahan tidak teruji di perangkat | PR tidak ditutup hanya karena CI hijau; B5 wajib |
+| Skema membengkak sekaligus | Modul 0 hanya tabel fondasi; tabel story/question menyusul di modulnya |
+| Migrasi merusak data live | Semua `idempotent`, backup sebelum migrasi, uji di lokal |
+| Perubahan data foto tunggal → banyak foto | Migrasi `image_url` ke baris `post_images`, lalu kolom lama tetap dipertahankan sementara |
+| Akun privat butuh Follow yang baru tahap 2 | Konten privat **disembunyikan**, bukan dibatasi ke follower |
+| Notifikasi in-app spam | Batasi satu notifikasi per aksi per penerima; hapus saat konten dihapus (FK cascade) |
+| Waktu habis | Urutan modul 0 → 2 → 3 → 1 → 4 → 5 → 6; admin boleh minimal bila terpaksa, tapi **tidak dipotong tanpa kesepakatan** |
 
 ---
 
-## 8. Perubahan dokumen
+## 5. Perubahan dokumen
 
 | Tanggal | Perubahan |
 | --- | --- |
-| 2026-12-11 | Dibuat dari verifikasi ulang kode + database live; `docs/ImprovementBacklog.md` ditandai sebagian usang |
+| 2026-12-11 | v1: rencana Expo-only (D1–D9, Q1–Q10) |
+| 2026-12-11 | v2: menyelaraskan dengan spesifikasi fitur v2.0; Laravel dibatalkan; modul 0–6 |

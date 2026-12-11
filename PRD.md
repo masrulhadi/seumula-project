@@ -1,77 +1,117 @@
-# Seumula: PRD (sumber kebenaran produk)
+# Seumula: PRD (ringkasan produk)
 
-Detail teknis bersama ada di `CONTRACTS.md`, detail tiap fitur di `features/`, aturan Git di `GIT-WORKFLOW.md`. Skema data ada di `supabase/schema.sql`.
+**Sumber kebenaran produk adalah [`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md)**
+(spesifikasi fitur v2.0, disetujui tim). Dokumen ini hanya ringkasan yang
+diringkas dari sana — bila bertentangan, spesifikasi yang menang.
+
+Detail teknis bersama ada di `CONTRACTS.md`, rencana pengerjaan di `PLAN.md`,
+skema data di `supabase/schema.sql`, aturan Git di `AGENTS.md`.
 
 ## 1. Ringkasan
-**Seumula** adalah media sosial khusus tanaman hias rumahan. Pengguna memamerkan koleksi, bertanya soal tanaman yang bermasalah, berbagi tips, dan diingatkan jadwal perawatan. Proyek akhir mata kuliah Konsep Pengembangan Aplikasi dan Web. Dikerjakan 5 orang dalam **kurang dari 1 minggu**. Demo utama via **Expo Go**; versi web di Vercel hanya tautan tambahan.
 
-Tiga pilar: **Kebun Saya** (koleksi + pengingat), **Komunitas** (feed, komentar, suka), **Ensiklopedia** (katalog tanaman).
+**Seumula** adalah platform komunitas dan berbagi pengetahuan bagi pemilik
+serta penghobi tanaman. Pengguna memamerkan koleksi, bertanya soal tanaman
+bermasalah, berbagi tips, mencatat perkembangan, dan diingatkan perawatan.
+Tagline: _Grow Together, Share Experiences._
+
+Proyek akhir mata kuliah Konsep Pengembangan Aplikasi dan Web dan Mobile,
+dikerjakan 5 orang. Demo utama via **Expo Go**; web di Vercel sebagai pelengkap.
+
+Tiga pilar: **Sharing** (berbagi), **Learning** (belajar), **Growing**
+(merawat & mendokumentasikan).
+
+> Sebelumnya tim sempat mempertimbangkan Laravel. **Tidak dipakai.**
+> Stack terkunci: Expo + React Native + Supabase (lihat spesifikasi §0).
 
 ## 2. Keputusan tetap
+
 | Topik | Keputusan |
 | --- | --- |
-| AI | Tidak dipakai. Diagnosa dijawab komunitas lewat posting berlabel **Tanya** dan **Jawaban Terbaik** |
-| Rilis | Demo Expo Go. Build APK/TestFlight hanya jika waktu sisa |
-| Login | Email/password. Google OAuth hanya jika semua fitur lain selesai |
-| Notifikasi | Lokal (`expo-notifications`), hanya di perangkat, tidak di web |
-| Bukan sasaran | AI, follow, chat pribadi, laporan konten, jual-beli, mode offline |
+| Framework | Expo SDK 58 + React Native + TypeScript + Expo Router |
+| Backend | Supabase (Postgres, Auth, Storage, RLS) |
+| AI | Tidak dipakai di MVP; diagnosis dijawab komunitas |
+| Rilis | Demo Expo Go; build APK/TestFlight hanya jika waktu sisa |
+| Login | Email/password + reset password. Google OAuth di luar MVP |
+| Notifikasi | Lokal HP (pengingat) **dan** in-app di database |
+| Reminder | Masuk MVP dan **dapat diatur pengguna** |
+| Akun | Publik default + opsi akun privat |
+| Peran | `user` / `moderator` / `admin` di `profiles.role`, ditegakkan RLS |
+| Bukan sasaran | AI, follow, chat, jual-beli, mode offline (tahap 2/3) |
 
 ## 3. Pengguna
+
 - **Sari (pemula):** 2–5 tanaman, sering lupa menyiram. Butuh pengingat dan tempat bertanya.
 - **Dika (penghobi):** 15+ tanaman. Suka pamer, mencatat riwayat, membantu pemula.
 
-## 4. Fitur dan prioritas
-Urutan pengerjaan mengikuti tabel dari atas ke bawah. *Must* wajib ada saat demo; *Should* dikerjakan jika *Must* beres; *Could* hanya jika sempat.
+## 4. Fitur dan pemilik
 
-| Fitur | Prioritas | Pemilik | File |
+Prioritas: **MVP** = wajib demo. Detail tiap fitur di bagian §4 spesifikasi.
+
+| Fitur | Prioritas | Modul | Pemilik |
 | --- | --- | --- | --- |
-| Login/registrasi, Kebun Saya (CRUD) | Must | Anggota 1 | `features/01-auth-garden.md` |
-| Pengingat + Tugas Hari Ini + notifikasi | Must | Anggota 2 | `features/02-care-reminders.md` |
-| Feed: buat posting, daftar, hapus | Must | Anggota 3 | `features/03-community-feed.md` |
-| Ensiklopedia: cari + detail | Must | Anggota 4 | `features/04-encyclopedia.md` |
-| Komentar | Must | Anggota 5 | `features/05-comments-profile-journal.md` |
-| Suka, Jawaban Terbaik, tautan tanaman di posting | Should | Anggota 3 dan 5 | file fitur masing-masing |
-| Profil publik, jurnal tanaman, "Tambah ke Kebun" dari katalog | Should | Anggota 5 dan 4 | file fitur masing-masing |
-| Filter feed menurut label, login Google | Could | Anggota 3 dan 1 | file fitur masing-masing |
+| Auth, reset password, profil, privasi, peran | MVP | Auth | Anggota 1 |
+| Kebun Saya (CRUD, status kondisi) | MVP | Personal Garden | Anggota 4 |
+| Growth Journey + Reminder | MVP | Personal Garden | Anggota 4 |
+| Feed, posting, banyak foto, kategori, tag, komentar, suka | MVP | Community | Anggota 2 |
+| Plant Stories | MVP | Stories & Questions | Anggota 3 |
+| Ask the Community (pertanyaan + jawaban + status) | MVP | Stories & Questions | Anggota 3 |
+| Notifikasi in-app | MVP | Stories & Questions | Anggota 3 |
+| Ensiklopedia + Admin panel + moderasi | MVP | Encyclopedia & Admin | Anggota 5 |
+| Follow, bookmark, feed populer, komentar berjenjang | Tahap 2 | — | — |
+| AI, identifikasi foto, tukar tanaman, badge | Tahap 3 | — | — |
 
 ## 5. Alur utama
-1. **Onboarding:** daftar → tambah tanaman pertama (manual atau dari ensiklopedia) → jadwal otomatis → izin notifikasi.
-2. **Harian:** notifikasi 08.00 → "Tugas Hari Ini" → *Selesai* → log tercatat, jadwal berikutnya dihitung.
-3. **Tanaman bermasalah:** posting berlabel Tanya + foto → komunitas menjawab → penulis menandai Jawaban Terbaik.
-4. **Berbagi:** posting Pamer atau Tips → suka dan komentar.
+
+A. **Berbagi** — login → Komunitas → Buat Cerita → isi kondisi/proses/hasil →
+tampil di feed → dibaca, disukai, dikomentari.
+
+B. **Bertanya** — buat pertanyaan → `belum_dijawab` → jawaban masuk →
+`sedang_didiskusikan` → penulis menandai jawaban membantu → `terjawab`.
+
+C. **Mengelola tanaman** — Kebun → tambah tanaman → detail → catatan
+pertumbuhan → atur pengingat sendiri.
+
+D. **Menemukan** — Ensiklopedia → cari → detail spesies → panduan perawatan.
+
+E. **Akun** — Profil → Pengaturan (bio, avatar, privasi) → notifikasi → logout.
 
 ## 6. Data (ringkas)
-Satu pengguna punya banyak tanaman; satu tanaman punya banyak jadwal dan log; satu posting punya banyak komentar dan suka. Delapan tabel: `profiles`, `plant_catalog`, `user_plants`, `care_schedules`, `care_logs`, `community_posts`, `post_comments`, `post_likes`. Detail kolom dan aturan akses (RLS) hanya di `supabase/schema.sql`.
+
+Tabel lama yang tetap: `profiles`, `plant_catalog` (→ ensiklopedia),
+`user_plants`, `care_schedules`, `care_logs`, `community_posts`,
+`post_comments`, `post_likes`.
+
+Tabel baru MVP: `post_images`, `post_categories`, `tags`, `post_tags`,
+`plant_stories`, `questions`, `answers`, `notifications`, `reports`.
+
+Tahap 2: `follows`, `bookmarks`.
+
+Detail kolom, FK, dan RLS **hanya** di `supabase/schema.sql`.
 
 ## 7. Navigasi
-| Tab | Isi |
-| --- | --- |
-| Beranda | Tugas Hari Ini |
-| Komunitas | Feed, buat posting, detail posting + komentar |
-| Kebun | Daftar tanaman, detail + jurnal |
-| Ensiklopedia | Cari dan detail katalog |
-| Profil | Profil sendiri, profil publik pengguna lain |
 
-Login/registrasi berada di luar tab. Daftar rute lengkap ada di `CONTRACTS.md`.
+Lima menu: **Beranda**, **Komunitas**, **Kebun**, **Ensiklopedia**, **Profil**.
+Login/registrasi di luar tab. Rute lengkap di `CONTRACTS.md`.
 
-## 8. Rencana 7 hari
-| Hari | Target |
-| --- | --- |
-| 1 | Fondasi (PR Anggota 1): skema, auth, navigasi, komponen UI, unggah foto, tipe database, stub lintas anggota, dokumen ini. Digabung ke `main` |
-| 2–4 | Fitur *Must* masing-masing, dengan data nyata Supabase |
-| 5 | Fitur *Should*; alur utama 1–4 tersambung |
-| 6 | Integrasi, perbaikan bug, *empty/error state*, data demo (akun dan posting contoh). **Tidak ada fitur baru** |
-| 7 | Uji di perangkat nyata, latihan demo, deploy Vercel. Laporan/slide dikerjakan setelah demo siap |
+## 8. Definition of Done
 
-Jika waktu mepet di Hari 5: buang *Should* dari bawah ke atas. *Must* tidak boleh dikorbankan.
+Fitur dianggap selesai bila:
 
-## 9. Definition of Done
-Fitur selesai bila: kriteria penerimaan terpenuhi saat dicoba di Expo Go, ada *loading/empty/error state*, `npm run lint` dan `npm run typecheck` bersih, tidak ada rahasia di kode, PR sudah direview dan digabung ke `main`.
+- Kriteria penerimaan di spesifikasi §12 terpenuhi saat dicoba di **Expo Go**.
+- Ada *loading*, *empty*, dan *error state*.
+- Validasi berjalan di klien **dan** constraint/RLS di database.
+- `npm run lint` dan `npm run typecheck` bersih.
+- `npm run build:web` sukses.
+- Tidak ada rahasia di kode.
+- PR sudah direview dan digabung ke `main` dengan merge commit.
+- `CONTRACTS.md` diperbarui bila ada perubahan kontrak/rute.
 
-## 10. Risiko utama
+## 9. Risiko utama
+
 | Risiko | Mitigasi |
 | --- | --- |
-| Waktu sangat singkat | Prioritas MoSCoW, aturan pemotongan, fondasi selesai Hari 1 |
-| Hasil gabungan bentrok | Semua orang mengikuti `CONTRACTS.md`; perubahan kontrak lewat PR |
-| Notifikasi tidak muncul di Expo Go | Uji sejak Hari 2 di HP; layar Tugas Hari Ini jadi cadangan demo |
-| Feed kosong saat demo | Siapkan akun dan posting contoh di Hari 6 |
+| Perubahan arah (Expo → Laravel → balik) memakan waktu | Stack dikunci di spesifikasi §0; perubahan arah wajib lewat PR dokumen |
+| Penggabungan bentrok | Ikuti `CONTRACTS.md`; perubahan kontrak lewat PR |
+| Notifikasi tidak muncul di Expo Go | Uji sejak awal; layar Tugas Hari Ini jadi cadangan demo |
+| Feed kosong saat demo | Seed demo (`supabase/demo/`) disiapkan sebelum latihan demo |
+| Skema membengkak sekaligus | Satu PR skema per modul, disertai ERD |

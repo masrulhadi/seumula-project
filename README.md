@@ -8,15 +8,17 @@ Konsep Pengembangan Aplikasi Web dan Mobile.
 
 > **Status:** fitur inti sudah tersedia: auth, Kebun Saya, pengingat perawatan,
 > feed komunitas, ensiklopedia, komentar, jawaban terbaik, profil publik, dan
-> jurnal. Pengembangan berlanjut lewat branch dan PR untuk penyempurnaan alur,
-> tampilan, dan pengujian perangkat. Beberapa peningkatan dan perbaikan belum
-> selesai; periksa branch/PR yang kamu pakai. Pekerjaan yang belum selesai
-> terdokumentasi di [`docs/ImprovementBacklog.md`](./docs/ImprovementBacklog.md).
+> jurnal. Arah produk kini mengikuti
+> [`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md)
+> (spesifikasi fitur v2.0): Stack **tetap Expo + React Native + Supabase**.
+> MVP yang belum dikerjakan (Plant Stories, Ask the Community sebagai entitas
+> sendiri, banyak foto, kategori/tag, notifikasi in-app, admin panel, dll.)
+> beserta urutannya ada di [`PLAN.md`](./PLAN.md).
 
 ## Ringkasan cepat
 
 - **Demo utama:** aplikasi di HP memakai Expo Go. Web di Vercel adalah pelengkap.
-- **Login:** email dan password. Google OAuth belum aktif.
+- **Login:** email dan password, dengan reset password. Google OAuth di luar MVP.
 - **Backend:** Supabase (Postgres, Auth, Storage) dengan Row Level Security.
 - **Notifikasi:** lokal di perangkat, pukul 08.00, dan tidak berjalan di web.
 - **Data awal:** `supabase/seed.sql` hanya mengisi 15 tanaman katalog. Belum
@@ -37,9 +39,14 @@ Konsep Pengembangan Aplikasi Web dan Mobile.
 Pengguna baru sering lupa menyiram, tidak tahu kapan memupuk, dan belum punya
 tempat cerita soal tanaman. Seumula menggabungkan tiga hal dalam satu aplikasi:
 
-1. **Kebun Saya** — koleksi tanaman, jadwal perawatan, dan jurnal.
-2. **Komunitas** — feed posting, komentar, suka, dan jawaban terbaik.
-3. **Ensiklopedia** — referensi kebutuhan tanaman dan cara menambahkannya ke kebun.
+1. **Kebun Saya** — koleksi tanaman, jadwal perawatan yang bisa diatur sendiri,
+   dan jurnal.
+2. **Komunitas** — postingan, Plant Stories, pertanyaan & jawaban, komentar,
+   suka.
+3. **Ensiklopedia** — referensi spesies dan cara menambahkannya ke kebun.
+
+Untuk spesifikasi lengkap setiap fitur, lihat
+[`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md) §4.
 
 ### Pengguna
 
@@ -54,23 +61,28 @@ tempat cerita soal tanaman. Seumula menggabungkan tiga hal dalam satu aplikasi:
    jadwal dibuat otomatis, lalu izinkan notifikasi.
 2. **Harian:** notifikasi 08.00 → Tugas Hari Ini → tandai selesai → log
    perawatan tercatat dan jadwal berikutnya dihitung.
-3. **Tanaman bermasalah:** posting berlabel Tanya dan foto → komunitas menjawab
-   → penulis menandai jawaban terbaik.
-4. **Berbagi:** posting Pamer atau Tips → suka dan komentar.
+3. **Tanaman bermasalah:** buat pertanyaan → komunitas menjawab → penulis
+   menandai jawaban yang membantu → status pertanyaan menjadi terjawab.
+4. **Berbagi:** posting Pamer atau Tips, atau Plant Story → suka dan komentar.
+5. **Mengelola akun:** atur bio/avatar/privasi di Pengaturan, cek notifikasi.
 
 > **Catatan implementasi:** alur di atas adalah tujuan produk. Onboarding
 > terpadu belum ada sebagai layar terpisah; pengguna baru bisa langsung
-> masuk dan menambah tanaman dari Kebun atau Ensiklopedia. Lihat
-> `docs/ImprovementBacklog.md` untuk pekerjaan yang belum selesai.
+> masuk dan menambah tanaman dari Kebun atau Ensiklopedia. Entitas Plant Story
+> dan pertanyaan/jawaban terpisah masih dalam pengerjaan — lihat
+> [`PLAN.md`](./PLAN.md).
 
 ### Lingkup
 
-**Termasuk:** login/registrasi email-password, CRUD tanaman, jadwal perawatan,
-tugas harian, feed, komentar, suka, jawaban terbaik, profil publik, jurnal,
-ensiklopedia, dan notifikasi lokal.
+**Termasuk MVP** (spesifikasi §6): registrasi/login/logout + reset password,
+profil dasar dengan bio & akun privat, feed dengan pencarian + kategori, CRUD
+posting (termasuk ubah) dengan banyak foto, suka & komentar, Plant Stories,
+Ask the Community, Kebun Saya dengan status kondisi, pengingat yang bisa diatur,
+Growth Journey dasar, Ensiklopedia, notifikasi in-app, dan admin dasar.
 
-**Tidak termasuk sesuai PRD:** diagnosis AI, follow, chat pribadi, laporan
-konten, jual-beli, dan mode offline. Google OAuth belum aktif.
+**Di luar MVP:** Google OAuth, follow, bookmark, feed populer, balasan komentar
+berjenjang, Knowledge Search semantik, chat pribadi, jual-beli, mode offline,
+dan seluruh Tahap 3 (AI, identifikasi foto, dll.).
 
 ## 2. Stack dan arsitektur
 
@@ -119,13 +131,17 @@ Layar → Zustand (jika perlu) → service di src/services → Supabase
 - Jika konfirmasi email aktif, akun perlu diverifikasi sebelum bisa masuk;
   layar registrasi menampilkan panduan tersebut.
 - `signOut` membersihkan sesi dan guard routing membuka layar login.
-- Google OAuth belum diimplementasikan.
+- Reset password lewat tautan email Supabase (`/(auth)/forgot-password` dan
+  `/(auth)/reset-password`).
+- Google OAuth berada di luar MVP.
 
 ### Model data
 
-Delapan tabel inti: `profiles`, `plant_catalog`, `user_plants`,
+Delapan tabel inti saat ini: `profiles`, `plant_catalog`, `user_plants`,
 `care_schedules`, `care_logs`, `community_posts`, `post_comments`, dan
-`post_likes`.
+`post_likes`. Spesifikasi MVP menambahkan `post_images`, `post_categories`,
+`tags`, `post_tags`, `plant_stories`, `questions`, `answers`, `notifications`,
+dan `reports` (lihat `PLAN.md` modul 0–5).
 
 ```
 profiles 1 ── * user_plants
@@ -177,16 +193,19 @@ andalkan kode.
 
 | Area | Rute | Isi |
 | --- | --- | --- |
-| Masuk | `/login`, `/register` | Login email-password dan registrasi dengan username |
-| Beranda | `/` | Tugas Hari Ini: terlambat, hari ini, mendatang; tandai selesai |
-| Komunitas | `/community`, `/post/new`, `/post/[id]` | Feed dengan filter label dan pagination, buat posting, detail + komentar + suka + jawaban terbaik + hapus (milik sendiri) |
+| Masuk | `/login`, `/register`, `/forgot-password`, `/reset-password` | Login email-password, registrasi dengan username, reset password |
+| Beranda | `/` | Tugas Hari Ini: terlambat, hari ini, mendatang; tandai selesai (linimasa menyusul) |
+| Komunitas | `/community`, `/post/new`, `/post/[id]`, `/post/[id]/edit` | Feed dengan filter label dan pagination, buat/ubah posting, detail + komentar + suka + jawaban terbaik + hapus (milik sendiri) |
 | Kebun | `/garden`, `/plant/new`, `/plant/[id]`, `/plant/[id]/edit` | Daftar tanaman, tambah (opsional dari katalog), detail + jadwal + jurnal, ubah, hapus |
 | Ensiklopedia | `/encyclopedia`, `/catalog/[id]` | Cari katalog, detail perawatan, tambah ke kebun |
-| Profil | `/profile`, `/user/[id]` | Edit username/avatar, keluar, profil publik pengguna lain |
+| Profil | `/profile`, `/user/[id]`, `/settings` | Edit username/avatar, keluar, profil publik, pengaturan privasi |
 
-Fitur tambahan yang sudah ada: suka, jawaban terbaik, tautan tanaman pada
-posting, filter label, profil publik, jurnal foto progres, dan tombol
-"tambahkan ke kebun" dari ensiklopedia.
+Status saat ini: fitur suka, jawaban terbaik, tautan tanaman pada posting, filter
+label, profil publik, jurnal foto progres, dan tombol "tambahkan ke kebun" dari
+ensiklopedia sudah ada. Plant Stories, pertanyaan/jawaban terpisah, notifikasi
+in-app, panel admin, kategori/tag, dan banyak foto masih direncanakan di
+[`PLAN.md`](./PLAN.md). Rute yang ditandai 🆕 di `CONTRACTS.md` §3 belum ada —
+jangan menautkannya dari UI sebelum dibuat.
 
 ## 4. Mulai menjalankan
 
@@ -409,26 +428,32 @@ belum jadi job CI, jadi jalankan `npm run verify` sendiri sebelum PR.
 .
 ├── src/
 │   ├── app/                  # rute Expo Router; satu file = satu layar
-│   │   ├── (auth)/           # login, registrasi
+│   │   ├── (auth)/           # login, registrasi, reset password
 │   │   ├── (tabs)/           # lima tab utama
+│   │   ├── (admin)/          # panel admin & moderasi (MVP baru)
 │   │   ├── plant/            # tambah/detail/ubah tanaman
-│   │   ├── post/             # buat/detail posting
+│   │   ├── reminder/         # atur/ubah pengingat
+│   │   ├── post/             # buat/ubah/detail posting
+│   │   ├── story/            # buat/detail Plant Story (MVP baru)
+│   │   ├── question/         # buat/detail pertanyaan & jawaban (MVP baru)
 │   │   └── catalog/          # detail katalog
 │   ├── components/
 │   │   ├── ui/               # komponen dasar bersama
 │   │   └── <fitur>/          # komponen khusus fitur
 │   ├── services/             # akses Supabase, satu berkas per domain
 │   ├── stores/               # state Zustand (auth, feed, tasks)
-│   ├── lib/                  # client Supabase, upload, format, label, error
+│   ├── lib/                  # client Supabase, upload, guard, format, label
 │   └── types/database.ts     # tipe tabel
 ├── supabase/
 │   ├── schema.sql            # sumber kebenaran skema + RLS + storage
-│   └── seed.sql              # data katalog awal
+│   ├── seed.sql              # data katalog awal
+│   └── demo/                 # seed data demo (akun & konten contoh)
 ├── scripts/setup.mjs         # setup env lintas OS
 ├── docs/
 │   ├── SETUP.md              # detail per OS dan troubleshooting
-│   ├── ImprovementBacklog.md # audit dan rencana perbaikan
-│   └── features/             # spesifikasi dan kriteria penerimaan fitur
+│   ├── ERD.md                # diagram relasi (dibuat di modul 0)
+│   ├── ImprovementBacklog.md # arsip audit 11 Des 2026
+│   └── features/             # spesifikasi lama per fitur (pra-v2)
 ├── public/_redirects         # fallback SPA Netlify
 ├── assets/                   # ikon, splash, gambar
 ├── app.json                  # konfigurasi Expo/native/web
@@ -453,7 +478,11 @@ Penjelasan singkat:
 - `types/database.ts` harus sinkron dengan `supabase/schema.sql`. Setelah
   skema berubah, perbarui tipe tersebut.
 - `supabase/schema.sql` adalah sumber kebenaran skema. `seed.sql` hanya data
-  katalog awal.
+  katalog awal; `supabase/demo/` berisi data demo.
+- `PLAN.md` memetakan modul ke pemilik dan urutan pengerjaan. `CONTRACTS.md`
+  menetapkan siapa pemilik file apa.
+- `SEUMULA_FEATURE_SPECIFICATION.md` adalah acuan produk; bila ada dokumen lain
+  yang bertentangan, spesifikasi yang menang.
 - `scripts/setup.mjs` menjalankan setup environment yang aman lintas OS.
 - `app.json` mengatur konfigurasi Expo, web, plugin, dan native. Proyek memakai
   Continuous Native Generation; jangan mengedit `ios/` atau `android/` manual.
@@ -578,13 +607,17 @@ Jangan commit `dist/`.
 
 | Dokumen | Isi |
 | --- | --- |
-| [`PRD.md`](./PRD.md) | Ringkasan produk, pengguna, keputusan tetap, prioritas, rencana |
-| [`CONTRACTS.md`](./CONTRACTS.md) | Struktur folder, kepemilikan file, kontrak data, nilai tetap |
+| [`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md) | **Sumber kebenaran produk**: fitur, prioritas MVP, entitas, kriteria penerimaan |
+| [`PRD.md`](./PRD.md) | Ringkasan produk, pengguna, keputusan tetap, prioritas |
+| [`CONTRACTS.md`](./CONTRACTS.md) | Struktur folder, kepemilikan file, rute, kontrak fungsi, nilai tetap |
+| [`PLAN.md`](./PLAN.md) | Rencana pengerjaan modul, defect yang harus ditutup, risiko |
 | [`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md) | Alur branch, PR, review, merge, ritme harian |
 | [`docs/features/`](./docs/features/) | Spesifikasi dan kriteria penerimaan tiap fitur |
-| [`docs/SETUP.md`](./docs/SETUP.md) | Setup per OS, troubleshooting, akses Supabase |
+| `docs/SETUP.md` | Setup per OS, troubleshooting, akses Supabase |
 | [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) | Panduan kontribusi manusia dan AI agent |
-| [`docs/ImprovementBacklog.md`](./docs/ImprovementBacklog.md) | Audit, temuan, dan rencana perbaikan |
+| [`PLAN.md`](./PLAN.md) | Rencana pengerjaan modul 0–6, defect yang harus ditutup, risiko |
+| [`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md) | Spesifikasi fitur (sumber kebenaran produk) |
+| [`docs/ImprovementBacklog.md`](./docs/ImprovementBacklog.md) | Audit 11 Des 2026 — **arsip**, sebagian sudah usang; rencana terkini ada di `PLAN.md` |
 | [`supabase/schema.sql`](./supabase/schema.sql) | Skema, RLS, storage, grant |
 | [`supabase/seed.sql`](./supabase/seed.sql) | Data katalog awal |
 
@@ -592,17 +625,19 @@ Jangan commit `dist/`.
 
 - Onboarding terpadu belum ada; pengguna bisa langsung menambah tanaman dari
   Kebun atau Ensiklopedia.
-- Seed hanya berisi katalog 15 tanaman; belum ada akun/posting demo.
-- Google OAuth belum aktif; login utama email-password.
-- Notifikasi lokal saja dan tidak berjalan di web; uji di perangkat/Expo Go.
-- Diagnosis AI, follow, chat pribadi, laporan konten, jual-beli, dan mode
-  offline tidak termasuk lingkup.
+- Seed hanya berisi katalog 15 tanaman; data demo (akun/posting) belum ada.
+- Google OAuth, follow, bookmark, feed populer, dan balasan komentar
+  berjenjang berada di luar MVP.
+- Notifikasi lokal hanya berjalan di perangkat, bukan web; uji di perangkat/Expo Go.
+- Chat pribadi, jual-beli, dan mode offline tidak termasuk lingkup.
 - Belum ada suite unit/E2E; gunakan gate lint/typecheck/build dan uji manual.
-- Beberapa perbaikan masih tertunda; lihat `docs/ImprovementBacklog.md`.
+- Pekerjaan yang belum selesai ada di [`PLAN.md`](./PLAN.md).
 
 ### Bantuan
 
 - Setup per OS dan error umum: [`docs/SETUP.md`](./docs/SETUP.md)
 - Aturan kontribusi: [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md)
-- Produk dan prioritas: [`PRD.md`](./PRD.md)
+- Spesifikasi fitur (sumber kebenaran): [`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md)
+- Produk ringkas & prioritas: [`PRD.md`](./PRD.md)
+- Rencana pengerjaan: [`PLAN.md`](./PLAN.md)
 - Alur Git: [`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md)

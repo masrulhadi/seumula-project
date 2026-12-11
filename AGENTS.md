@@ -40,6 +40,19 @@ This team uses both Windows and Linux/macOS. Keep everything cross-platform:
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Product direction
+
+The product spec was rewritten on 2026-12-11. Read these before any feature work:
+
+- `SEUMULA_FEATURE_SPECIFICATION.md` — **source of truth for the product**. If
+  any other document disagrees, this one wins.
+- `PRD.md` — short summary. `CONTRACTS.md` — file ownership, routes, shared
+  functions. `PLAN.md` — module order (0-6) and open defects.
+
+Do not work outside the MVP scope in spec §6 unless the team updates the spec in
+the same PR. Never add a button, menu or screen that has no real action; a
+disabled state with a "belum tersedia" label is the only exception.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
