@@ -7,6 +7,7 @@ export type { ChipOption } from "./ChipSelect";
 export { EmptyState } from "./EmptyState";
 export { ErrorView } from "./ErrorView";
 export { FeaturePlaceholder } from "./FeaturePlaceholder";
+export { FloatingTabBar, useFloatingTabBarSpace } from "./FloatingTabBar";
 export { Input } from "./Input";
 export { LoadingView } from "./LoadingView";
 export { PhotoPicker } from "./PhotoPicker";

@@ -12,6 +12,7 @@ import {
   Input,
   LoadingView,
   Screen,
+  useFloatingTabBarSpace,
   colors,
   radius,
   spacing,
@@ -27,6 +28,7 @@ const USERNAME_PATTERN = /^[a-zA-Z0-9._]+$/;
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const tabBarSpace = useFloatingTabBarSpace();
   const session = useAuthStore((state) => state.session);
   const signOut = useAuthStore((state) => state.signOut);
 
@@ -172,7 +174,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <Screen>
+    <Screen bottomInset={tabBarSpace}>
       {isLoading ? (
         <LoadingView message="Memuat profil…" />
       ) : error && !profile ? (

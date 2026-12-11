@@ -9,6 +9,7 @@ import {
   ErrorView,
   LoadingView,
   Screen,
+  useFloatingTabBarSpace,
   colors,
   radius,
   spacing,
@@ -17,6 +18,7 @@ import { useTasksStore } from "@/stores/tasks";
 
 export default function HomeScreen() {
   const router = useRouter();
+  const tabBarSpace = useFloatingTabBarSpace();
   const tasks = useTasksStore((state) => state.tasks);
   const isLoading = useTasksStore((state) => state.isLoading);
   const error = useTasksStore((state) => state.error);
@@ -64,7 +66,7 @@ export default function HomeScreen() {
           : "Tidak ada tugas hari ini, tetap semangat merawat.";
 
   return (
-    <Screen>
+    <Screen bottomInset={tabBarSpace}>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>SEUMULA</Text>
         <Text style={styles.title}>Tugas Hari Ini</Text>

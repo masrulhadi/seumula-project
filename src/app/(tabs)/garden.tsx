@@ -9,6 +9,7 @@ import {
   ErrorView,
   LoadingView,
   Screen,
+  useFloatingTabBarSpace,
   colors,
   spacing,
 } from "@/components/ui";
@@ -18,6 +19,7 @@ import type { UserPlant } from "@/types/database";
 
 export default function GardenScreen() {
   const router = useRouter();
+  const tabBarSpace = useFloatingTabBarSpace();
   const [plants, setPlants] = useState<UserPlant[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export default function GardenScreen() {
   useFocusEffect(loadPlants);
 
   return (
-    <Screen>
+    <Screen bottomInset={tabBarSpace}>
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={styles.eyebrow}>SEUMULA</Text>
