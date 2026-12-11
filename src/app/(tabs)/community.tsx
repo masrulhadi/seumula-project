@@ -17,6 +17,7 @@ import {
   ErrorView,
   LoadingView,
   Screen,
+  useFloatingTabBarSpace,
   colors,
   spacing,
   type ChipOption,
@@ -36,6 +37,7 @@ const FILTERS: ChipOption<PostFilter>[] = [
 export default function CommunityScreen() {
   const router = useRouter();
   const userId = useAuthStore((state) => state.session?.user.id);
+  const tabBarSpace = useFloatingTabBarSpace();
 
   const posts = useFeedStore((state) => state.posts);
   const label = useFeedStore((state) => state.label);
@@ -110,7 +112,7 @@ export default function CommunityScreen() {
           />
         )}
         ListHeaderComponent={header}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         refreshControl={
           <RefreshControl
@@ -162,7 +164,7 @@ export default function CommunityScreen() {
 
 const styles = StyleSheet.create({
   list: {
-    paddingBottom: spacing.xxl,
+    paddingBottom: 0,
   },
   header: {
     gap: spacing.lg,

@@ -12,10 +12,17 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors, maxContentWidth } from "./theme";
 
+const CONTENT_PADDING_BOTTOM = 40;
+
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   center?: boolean;
   edges?: ("top" | "bottom" | "left" | "right")[];
+  /**
+   * Ruang tambahan di bagian bawah konten, mis. setinggi bottom navigation
+   * yang mengambang agar item terakhir tidak tertutup.
+   */
+  bottomInset?: number;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
 }>;
@@ -28,6 +35,7 @@ export function Screen({
   scroll = true,
   center = false,
   edges = ["top"],
+  bottomInset = 0,
   style,
   contentContainerStyle,
 }: ScreenProps) {
@@ -41,6 +49,7 @@ export function Screen({
           <ScrollView
             contentContainerStyle={[
               styles.content,
+              { paddingBottom: CONTENT_PADDING_BOTTOM + bottomInset },
               center && styles.center,
               contentContainerStyle,
             ]}
@@ -55,6 +64,7 @@ export function Screen({
           style={[
             styles.content,
             styles.fill,
+            { paddingBottom: CONTENT_PADDING_BOTTOM + bottomInset },
             center && styles.center,
             contentContainerStyle,
           ]}
@@ -81,7 +91,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 20,
     paddingTop: 24,
-    paddingBottom: 40,
+    paddingBottom: CONTENT_PADDING_BOTTOM,
   },
   fill: {
     flex: 1,

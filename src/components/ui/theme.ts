@@ -41,3 +41,17 @@ export const radius = {
 } as const;
 
 export const maxContentWidth = 720;
+
+/**
+ * Shadow lembut untuk elemen "mengambang" (mis. bottom navigation bar).
+ * `shadow*` untuk iOS/web, `elevation` untuk Android.
+ */
+export const shadow = {
+  floating: {
+    shadowColor: "#1B3A2A",
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 14,
+  },
+} as const;

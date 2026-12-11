@@ -9,6 +9,7 @@ import {
   Input,
   LoadingView,
   Screen,
+  useFloatingTabBarSpace,
   colors,
   spacing,
 } from "@/components/ui";
@@ -18,6 +19,7 @@ import type { PlantCatalog } from "@/types/database";
 
 export default function EncyclopediaScreen() {
   const router = useRouter();
+  const tabBarSpace = useFloatingTabBarSpace();
   const [items, setItems] = useState<PlantCatalog[]>([]);
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -66,7 +68,7 @@ export default function EncyclopediaScreen() {
   }, [items, query]);
 
   return (
-    <Screen>
+    <Screen bottomInset={tabBarSpace}>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>ENSIKLOPEDI</Text>
         <Text style={styles.title}>Ensiklopedia</Text>

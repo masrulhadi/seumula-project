@@ -1,95 +1,80 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
-import { colors } from "@/components/ui/theme";
+import { FloatingTabBar } from "@/components/ui/FloatingTabBar";
+import { colors, type IconName } from "@/components/ui/theme";
+
+/**
+ * Ikon per tab: `outline` saat tidak aktif, versi terisi saat aktif.
+ * Semua memakai ukuran & ketebalan garis yang sama agar sejajar.
+ */
+const TABS: {
+  name: string;
+  title: string;
+  icon: IconName;
+  iconActive: IconName;
+}[] = [
+  {
+    name: "index",
+    title: "Beranda",
+    icon: "today-outline",
+    iconActive: "today",
+  },
+  {
+    name: "community",
+    title: "Komunitas",
+    icon: "people-outline",
+    iconActive: "people",
+  },
+  {
+    name: "garden",
+    title: "Kebun",
+    icon: "leaf-outline",
+    iconActive: "leaf",
+  },
+  {
+    name: "encyclopedia",
+    title: "Ensiklopedia",
+    icon: "book-outline",
+    iconActive: "book",
+  },
+  {
+    name: "profile",
+    title: "Profil",
+    icon: "person-circle-outline",
+    iconActive: "person-circle",
+  },
+];
 
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSubtle,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          paddingTop: 6,
-          paddingBottom: 6,
-          height: 62,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: "600",
-          marginTop: 2,
-        },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Beranda",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="today-outline"
-              size={size}
-              color={color as string}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="community"
-        options={{
-          title: "Komunitas",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="people-outline"
-              size={size}
-              color={color as string}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="garden"
-        options={{
-          title: "Kebun",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="leaf-outline"
-              size={size}
-              color={color as string}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="encyclopedia"
-        options={{
-          title: "Ensiklopedia",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="book-outline"
-              size={size}
-              color={color as string}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profil",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="person-circle-outline"
-              size={size}
-              color={color as string}
-            />
-          ),
-        }}
-      />
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            tabBarAccessibilityLabel: tab.title,
+            tabBarIcon: ({ focused, color, size }) => (
+              <Ionicons
+                name={focused ? tab.iconActive : tab.icon}
+                size={size}
+                color={color as string}
+              />
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
