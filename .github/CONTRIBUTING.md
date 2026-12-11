@@ -132,7 +132,8 @@ mengubah file milik anggota lain tanpa izin/pemiliknya.
   5. `git push -u origin feat/nama-fitur`
   6. Buka PR ke `main`. CI (`lint`, `typecheck`, `windows-checks`) harus
      **hijau**, minimal **1 approval**.
-  7. Merge memakai **Squash and merge**, lalu hapus branch.
+  7. Merge memakai **Create a merge commit** (`git merge --no-ff`), lalu hapus
+     branch. Jangan pakai Squash and merge atau Rebase and merge.
 - Jangan push langsung ke `main` (branch protection mengunci ini).
 - Commit message convention: `feat:`, `fix:`, `chore:`, `ci:`, `docs:`.
 

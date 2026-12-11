@@ -1,9 +1,11 @@
 # Alur Git dan GitHub
 
-`main` dilindungi: tidak ada push langsung. Semua perubahan lewat Pull Request
-(PR), CI (`lint`, `typecheck`, `windows-checks`) harus hijau, dan butuh
-**minimal 1 approval**. Merge memakai **Squash and merge**; merge commit dan
-rebase dimatikan di repo agar riwayat tetap rapi.
+`main` dilindungi: **jangan pernah commit atau push langsung ke `main`**.
+Semua perubahan lewat Pull Request (PR), CI (`lint`, `typecheck`,
+`windows-checks`) harus hijau, dan butuh minimal 1 approval. Merge selalu
+memakai **merge commit** (`--no-ff` atau *Create a merge commit* di GitHub).
+**Squash dan rebase dimatikan** agar percabangan setiap fitur tetap terlihat
+di Git Graph dan riwayat commit tetap utuh.
 
 ## Siklus satu fitur
 ```bash
@@ -14,7 +16,18 @@ npm run check                                  # 3. lint + typecheck harus bersi
 git add . && git commit -m "feat: tambah form tanaman"
 git push -u origin feat/nama-fitur             # 4. push, lalu buka Pull Request di GitHub
 ```
-Setelah PR di-merge: hapus branch, kembali ke `main`, `git pull`, ambil tugas
+
+Setelah PR disetujui dan CI hijau, gabungkan dengan **Create a merge commit**
+di GitHub. Alternatifnya dari terminal:
+
+```bash
+git checkout main
+git pull origin main
+git merge --no-ff feat/nama-fitur              # merge commit selalu terbentuk
+git push origin main
+```
+
+Setelah merge: hapus branch, kembali ke `main`, `git pull`, ambil tugas
 berikutnya.
 
 ## Lingkungan lintas OS
@@ -34,15 +47,18 @@ Panduan lengkap: [`docs/SETUP.md`](./docs/SETUP.md).
    `feat/care-reminders`, `feat/community-feed`, `feat/plant-encyclopedia`,
    `feat/comments-profile-journal`. Perbaikan: `fix/...`, dokumen: `docs/...`,
    tooling: `chore/...` atau `ci/...`.
-2. **Commit** memakai awalan `feat:`, `fix:`, `docs:`, `chore:`. Commit kecil
-   dan sering.
+2. **Commit** memakai awalan `feat:`, `fix:`, `docs:`, `chore:`. Bagi
+   perubahan menjadi beberapa commit kecil, rapi, dan deskriptif.
 3. **PR kecil** (idealnya di bawah 400 baris). PR besar sulit direview dan
    lambat di-merge. Pecah per layar atau per service.
-4. **Merge:** gunakan *Squash and merge*, lalu hapus branch.
+4. **Merge:** wajib *Create a merge commit* (`git merge --no-ff`). Jika lewat
+   PR, pilih **Create a merge commit**, bukan *Squash and merge* atau
+   *Rebase and merge*. Jangan pakai *fast-forward* atau `git rebase` saat
+   menggabungkan ke `main`. Setelah merge, hapus branch.
 5. **Review maksimal 12 jam.** `main` butuh approval, jadi review yang lambat
    menahan semua orang. Minta review di grup begitu PR dibuka.
-6. **Konflik:** selesaikan di branch sendiri (`git rebase main`), bukan di
-   `main`.
+6. **Konflik:** selesaikan di branch sendiri dengan `git merge main` ke branch
+   (bukan `git rebase`), bukan di `main`.
 7. **Jangan pernah commit** `.env.local`, kunci, atau folder `dist/`.
 8. **Skema database** hanya berubah lewat PR ke `supabase/schema.sql` yang
    disetujui Anggota 1. Jangan ubah tabel langsung di dashboard Supabase.
