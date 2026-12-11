@@ -463,8 +463,9 @@ Penjelasan singkat:
 
 - `main` adalah branch rilis dan dilindungi: tidak ada push langsung. Semua
   perubahan lewat Pull Request, CI harus hijau, dan perlu minimal 1 approval.
-- Gunakan **Squash and merge**, lalu hapus branch. Merge commit dan rebase
-  dimatikan di repo agar riwayat rapi.
+- Gunakan **Create a merge commit** (`git merge --no-ff`), lalu hapus branch.
+  Squash, rebase, dan fast-forward dimatikan di repo agar percabangan setiap
+  fitur tetap terlihat di Git Graph.
 - Buat branch kecil dan terfokus, mis. `feat/nama-fitur`, `fix/...`,
   `docs/...`, `chore/...`, atau `ci/...`.
 - Commit memakai awalan `feat:`, `fix:`, `chore:`, `ci:`, atau `docs:`.
@@ -497,8 +498,8 @@ git commit -m "feat: tambah form tanaman"
 git push -u origin feat/nama-fitur
 ```
 
-Lalu buka PR ke `main`, pastikan CI hijau, minta review, gabung dengan Squash
-and merge, dan hapus branch.
+Lalu buka PR ke `main`, pastikan CI hijau, minta review, gabung dengan Create a
+merge commit (atau `git merge --no-ff feat/nama-fitur`), dan hapus branch.
 
 Checklist singkat sebelum PR:
 
