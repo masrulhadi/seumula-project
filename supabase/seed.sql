@@ -18,6 +18,17 @@ begin;
 create unique index if not exists plant_catalog_common_name_key
   on public.plant_catalog (common_name);
 
+-- Jaring pengaman untuk database lama: pastikan kolom profil spesies ada
+-- walau `schema.sql` terbaru belum dijalankan. Pada database baru, kolom
+-- yang sama sudah dibuat oleh `schema.sql` sehingga baris ini tidak berbuat
+-- apa-apa. Tabel `plant_catalog` sendiri tetap harus sudah ada.
+alter table public.plant_catalog add column if not exists family          text;
+alter table public.plant_catalog add column if not exists origin          text;
+alter table public.plant_catalog add column if not exists description     text;
+alter table public.plant_catalog add column if not exists soil_mix        text;
+alter table public.plant_catalog add column if not exists propagation     text;
+alter table public.plant_catalog add column if not exists common_issues   text;
+
 insert into public.plant_catalog (
   common_name,
   scientific_name,
