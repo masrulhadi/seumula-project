@@ -45,9 +45,9 @@ Ditemukan lewat verifikasi langsung ke database live dan kode.
 | D4 | Username case-sensitive; pola berbeda antara register & profil | `schema.sql`, `register.tsx`, `profile.tsx` | M | ⬜ |
 | D5 | CI tidak menjalankan `build:web` | `.github/workflows/ci.yml` | S | ✅ 12 Des: job `build-web` ditambahkan |
 | D6 | Judul web & identitas aplikasi masih slug | `app.json`, `<title>` Vercel | S | ⬜ |
-| D7 | `post/new` menelan error daftar tanaman | `src/app/post/new.tsx` | S | ⬜ |
-| D8 | `updateProfile` bisa gagal setelah DB sukses | `src/services/profiles.ts` | S | ⬜ |
-| D9 | Janji "dijadwalkan 08.00" tanpa cek izin | `src/app/(tabs)/index.tsx` | S | ⬜ |
+| D7 | `post/new` menelan error daftar tanaman | `src/app/post/new.tsx` | S | ✅ 12 Des: state error + tombol "Coba lagi" |
+| D8 | `updateProfile` bisa gagal setelah DB sukses | `src/services/profiles.ts` | S | ✅ 12 Des: sinkronisasi metadata auth best-effort |
+| D9 | Janji "dijadwalkan 08.00" tanpa cek izin | `src/app/(tabs)/index.tsx` | S | ✅ 12 Des: teks mengikuti status izin nyata |
 
 D3, D7, dan D8 akan ikut terselesaikan saat modul terkait ditulis ulang — cukup
 ditutup di PR modul masing-masing, bukan PR terpisah, kecuali D3 (butuh
