@@ -1,8 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Badge, colors, radius, spacing } from "@/components/ui";
+import { CatalogArtwork } from "@/components/catalog/CatalogArtwork";
+import { colors, radius, spacing } from "@/components/ui";
+import { categoryMeta } from "@/lib/catalog";
 import { LIGHT_LABELS } from "@/lib/labels";
 import type { PlantCatalog } from "@/types/database";
 
@@ -11,28 +12,69 @@ type CatalogCardProps = {
   onPress: () => void;
 };
 
+function compactLight(value: string | null): string | null {
+  if (!value) {
+    return null;
+  }
+
+  return (LIGHT_LABELS[value] ?? value).replace("Cahaya ", "");
+}
+
 export function CatalogCard({ item, onPress }: CatalogCardProps) {
+  const meta = categoryMeta(item.category);
+  const light = compactLight(item.light_requirement);
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Buka katalog ${item.common_name}`}
+      accessibilityHint="Menampilkan detail perawatan tanaman"
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      {item.image_url ? (
-        <Image
-          source={{ uri: item.image_url }}
-          style={styles.photo}
-          contentFit="cover"
-          transition={150}
-        />
-      ) : (
-        <View style={[styles.photo, styles.photoFallback]}>
-          <Ionicons name="leaf-outline" size={28} color={colors.primary} />
-        </View>
-      )}
+      <CatalogArtwork item={item} style={styles.photo} iconSize={42} />
 
       <View style={styles.body}>
+        <View style={styles.topRow}>
+          <View style={[styles.categoryPill, { backgroundColor: meta.tint }]}>
+            <MaterialCommunityIcons
+              name={meta.icon}
+              size={11}
+              color={meta.accent}
+            />
+            <Text style={[styles.categoryText, { color: meta.ink }]}>
+              {meta.label}
+            </Text>
+          </View>
+
+          <View
+            style={[
+              styles.petPill,
+              {
+                backgroundColor: item.pet_safe
+                  ? colors.primarySoft
+                  : colors.warningSoft,
+              },
+            ]}
+          >
+            <Ionicons
+              name={item.pet_safe ? "paw" : "alert-circle"}
+              size={11}
+              color={item.pet_safe ? colors.primary : colors.warning}
+            />
+            <Text
+              style={[
+                styles.petText,
+                {
+                  color: item.pet_safe ? colors.primary : colors.warning,
+                },
+              ]}
+            >
+              {item.pet_safe ? "Aman hewan" : "Perlu dijauhkan"}
+            </Text>
+          </View>
+        </View>
+
         <Text style={styles.name} numberOfLines={1}>
           {item.common_name}
         </Text>
@@ -42,23 +84,25 @@ export function CatalogCard({ item, onPress }: CatalogCardProps) {
           </Text>
         ) : null}
 
-        <View style={styles.badges}>
-          {item.light_requirement ? (
-            <Badge
-              label={LIGHT_LABELS[item.light_requirement] ?? item.light_requirement}
-              tone="neutral"
-              icon="sunny-outline"
-            />
+        <View style={styles.infoRow}>
+          <View style={styles.infoItem}>
+            <Ionicons name="water-outline" size={13} color={colors.primary} />
+            <Text style={styles.infoText}>
+              {item.water_frequency_days} hari
+            </Text>
+          </View>
+          {light ? (
+            <View style={styles.infoItem}>
+              <Ionicons name="sunny-outline" size={13} color={colors.primary} />
+              <Text style={styles.infoText}>{light}</Text>
+            </View>
           ) : null}
-          <Badge
-            label={item.pet_safe ? "Aman hewan" : "Hati-hati hewan"}
-            tone={item.pet_safe ? "primary" : "warning"}
-            icon={item.pet_safe ? "paw-outline" : "warning-outline"}
-          />
         </View>
       </View>
 
-      <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
+      <View style={styles.chevron}>
+        <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+      </View>
     </Pressable>
   );
 }
@@ -69,42 +113,90 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.78,
+    transform: [{ scale: 0.995 }],
   },
   photo: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceMuted,
-  },
-  photoFallback: {
-    alignItems: "center",
-    justifyContent: "center",
+    width: 104,
+    height: 104,
+    borderRadius: radius.lg,
   },
   body: {
     flex: 1,
+    gap: 3,
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: spacing.xs,
+    marginBottom: 1,
+  },
+  categoryPill: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
+  categoryText: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.2,
+    textTransform: "uppercase",
+  },
+  petPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
+  petText: {
+    fontSize: 10,
+    fontWeight: "700",
   },
   name: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: -0.2,
     color: colors.text,
   },
   scientific: {
-    fontSize: 13,
+    fontSize: 12,
     fontStyle: "italic",
     color: colors.textMuted,
   },
-  badges: {
+  infoRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.xs,
-    marginTop: 2,
+    gap: spacing.md,
+    marginTop: 5,
+  },
+  infoItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  infoText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
+  chevron: {
+    width: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
   },
 });
