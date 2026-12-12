@@ -4,6 +4,8 @@ export { Button } from "./Button";
 export { Card } from "./Card";
 export { ChipSelect } from "./ChipSelect";
 export type { ChipOption } from "./ChipSelect";
+export { ContentBadge } from "./ContentBadge";
+export type { ContentBadgeType } from "./ContentBadge";
 export { EmptyState } from "./EmptyState";
 export { ErrorView } from "./ErrorView";
 export { FeaturePlaceholder } from "./FeaturePlaceholder";
