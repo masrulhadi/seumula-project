@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { useState } from "react";
 import {
   StyleSheet,
   View,
@@ -28,14 +29,16 @@ export function CatalogArtwork({
   iconSize = 48,
 }: CatalogArtworkProps) {
   const meta = categoryMeta(item.category);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
-  if (item.image_url) {
+  if (item.image_url && !photoFailed) {
     return (
       <Image
         source={{ uri: item.image_url }}
         style={[styles.base, style as StyleProp<ImageStyle>]}
         contentFit="cover"
         transition={200}
+        onError={() => setPhotoFailed(true)}
         accessibilityLabel={`Foto ${item.common_name}`}
       />
     );

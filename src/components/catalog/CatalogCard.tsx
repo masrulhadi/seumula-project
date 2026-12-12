@@ -32,7 +32,7 @@ export function CatalogCard({ item, onPress }: CatalogCardProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <CatalogArtwork item={item} style={styles.photo} iconSize={42} />
+      <CatalogArtwork item={item} style={styles.photo} iconSize={48} />
 
       <View style={styles.body}>
         <View style={styles.topRow}>
@@ -84,24 +84,30 @@ export function CatalogCard({ item, onPress }: CatalogCardProps) {
           </Text>
         ) : null}
 
-        <View style={styles.infoRow}>
-          <View style={styles.infoItem}>
-            <Ionicons name="water-outline" size={13} color={colors.primary} />
-            <Text style={styles.infoText}>
-              {item.water_frequency_days} hari
-            </Text>
-          </View>
-          {light ? (
+        <View style={styles.footerRow}>
+          <View style={styles.infoRow}>
             <View style={styles.infoItem}>
-              <Ionicons name="sunny-outline" size={13} color={colors.primary} />
-              <Text style={styles.infoText}>{light}</Text>
+              <Ionicons name="water-outline" size={13} color={colors.primary} />
+              <Text style={styles.infoText}>
+                {item.water_frequency_days} hari
+              </Text>
             </View>
-          ) : null}
-        </View>
-      </View>
+            {light ? (
+              <View style={styles.infoItem}>
+                <Ionicons
+                  name="sunny-outline"
+                  size={13}
+                  color={colors.primary}
+                />
+                <Text style={styles.infoText}>{light}</Text>
+              </View>
+            ) : null}
+          </View>
 
-      <View style={styles.chevron}>
-        <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+          <View style={styles.chevron}>
+            <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+          </View>
+        </View>
       </View>
     </Pressable>
   );
@@ -109,8 +115,6 @@ export function CatalogCard({ item, onPress }: CatalogCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.xl,
@@ -123,12 +127,11 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.995 }],
   },
   photo: {
-    width: 104,
-    height: 104,
+    width: "100%",
+    aspectRatio: 4 / 3,
     borderRadius: radius.lg,
   },
   body: {
-    flex: 1,
     gap: 3,
   },
   topRow: {
@@ -165,7 +168,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   name: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "800",
     letterSpacing: -0.2,
     color: colors.text,
@@ -175,11 +178,18 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     color: colors.textMuted,
   },
+  footerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
+    marginTop: 6,
+  },
   infoRow: {
+    flex: 1,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.md,
-    marginTop: 5,
   },
   infoItem: {
     flexDirection: "row",
