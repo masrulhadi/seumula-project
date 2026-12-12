@@ -71,13 +71,14 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 
 | Fungsi | Pemilik | Dipanggil oleh |
 | --- | --- | --- |
-| `createDefaultSchedules(userPlantId, catalogId \| null)` di `services/care.ts` | 4 | 1 (setelah tanaman dibuat) |
+| RPC `create_plant_with_schedules(...)` di `supabase/schema.sql` | 1 | 1 (membuat tanaman + dua jadwal awal dalam satu transaksi) |
 | `listReminders(plantId)` / `upsertReminder()` / `deleteReminder()` di `services/care.ts` | 4 | 4, 3 (notifikasi pengingat) |
 | `cancelPlantNotifications(userPlantId)` di `services/notifications.ts` | 3 | 1 (saat tanaman dihapus) |
 | `syncNotifications()` di `services/notifications.ts` | 3 | 1 (di layout setelah login) |
 | `listCatalog(query?)` dan `getCatalogItem(id)` di `services/catalog.ts` | 5 | 1 (`/plant/new` prefill) |
 | `listPlantLogs(plantId, limit?)` di `services/care.ts` | 4 | 1 (jurnal tanaman) |
 | `uploadImage(bucket, uri): Promise<string>` di `lib/upload.ts` | 1 | 1, 2, 3, 4, 5 |
+| `normalizeUsername()` / `usernameError()` di `lib/username.ts` | 1 | 1 (register, profil) |
 | `<PostCard post />` di `components/post/` | 2 | 2, 5 (profil publik) |
 | `getPost(id)` dan `listPostsByUser(userId, limit?)` di `services/posts.ts` | 2 | 5 (profil publik) |
 | `listPlantsByUser(userId)` di `services/plants.ts` | 1 | 5 (profil publik) |
@@ -92,6 +93,7 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 | Kolom | Nilai |
 | --- | --- |
 | `location_type` | `terang`, `teduh` |
+| `username` | 3–20 karakter, `^[a-z0-9_]+$` (selalu huruf kecil) |
 | `task_type` | `water`, `fertilize`, `prune`, `repot`, `mist`, `other` |
 | `action_type` (log) | `water`, `fertilize`, `prune`, `repot`, `mist`, `other`, `progress_photo`, `note` |
 | `label` (posting lama) | `pamer`, `tanya`, `tips` — digantikan `category_id` |

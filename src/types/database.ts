@@ -352,7 +352,18 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      create_plant_with_schedules: {
+        Args: {
+          p_nickname: string;
+          p_species_name?: string | null;
+          p_location_type?: string | null;
+          p_photo_url?: string | null;
+          p_catalog_id?: string | null;
+        };
+        Returns: Database["public"]["Tables"]["user_plants"]["Row"][];
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

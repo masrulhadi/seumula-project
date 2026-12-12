@@ -5,9 +5,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { Button, Card, Input, Screen, colors, radius, spacing } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
+import { normalizeUsername, usernameError } from "@/lib/username";
 import { signUp } from "@/services/auth";
-
-const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/;
 
 export default function RegisterScreen() {
   const [username, setUsername] = useState("");
@@ -19,17 +18,17 @@ export default function RegisterScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit() {
-    const cleanUsername = username.trim().toLowerCase();
+    const cleanUsername = normalizeUsername(username);
 
     if (!cleanUsername || !email.trim() || !password || !confirmPassword) {
       setError("Semua kolom wajib diisi.");
       return;
     }
 
-    if (!USERNAME_PATTERN.test(cleanUsername)) {
-      setError(
-        "Username 3–20 karakter, hanya huruf kecil, angka, dan garis bawah.",
-      );
+    const invalidUsername = usernameError(cleanUsername);
+
+    if (invalidUsername) {
+      setError(invalidUsername);
       return;
     }
 

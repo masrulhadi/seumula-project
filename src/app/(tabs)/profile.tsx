@@ -20,11 +20,10 @@ import {
 import { confirmAction } from "@/lib/confirm";
 import { errorMessage } from "@/lib/errors";
 import { isRemoteImage, uploadImage } from "@/lib/upload";
+import { normalizeUsername, usernameError } from "@/lib/username";
 import { getMyProfile, updateProfile } from "@/services/profiles";
 import { useAuthStore } from "@/stores/auth";
 import type { Profile } from "@/types/database";
-
-const USERNAME_PATTERN = /^[a-zA-Z0-9._]+$/;
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -110,15 +109,11 @@ export default function ProfileScreen() {
   }
 
   async function saveProfile() {
-    const clean = username.trim();
+    const clean = normalizeUsername(username);
+    const invalidUsername = usernameError(clean);
 
-    if (clean.length < 3 || clean.length > 20) {
-      setError("Username harus 3–20 karakter.");
-      return;
-    }
-
-    if (!USERNAME_PATTERN.test(clean)) {
-      setError("Username hanya boleh huruf, angka, titik, dan garis bawah.");
+    if (invalidUsername) {
+      setError(invalidUsername);
       return;
     }
 
@@ -233,7 +228,7 @@ export default function ProfileScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               maxLength={20}
-              hint="3–20 karakter, huruf/angka/titik/garis bawah."
+              hint="3-20 karakter, huruf kecil/angka/garis bawah."
             />
 
             {savedMessage ? (
