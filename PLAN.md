@@ -66,14 +66,14 @@ masuk `main`, tidak perlu menunggu UI selesai.
       (constraint/trigger `best_comment_id` sesuai `post_id`).
 - [x] Fix D4 (unique index `lower(username)` + satu validator bersama).
 - [x] Fix D5 (job `build:web` di CI) & D6 (identitas app/web).
-- [ ] Skema inti: `post_images`, `post_categories` (+ 7 kategori awal),
+- [x] Skema inti: `post_images`, `post_categories` (+ 7 kategori awal),
       `tags`, `post_tags`, `notifications`, `reports`.
-- [ ] Fungsi RLS `is_moderator()`, `is_admin()` + policy panel admin.
-- [ ] Kolom `profiles`: `bio`, `display_name`, `is_private`, `role`.
-- [ ] `src/lib/guard.ts` (`getMyRole`, `<AdminGuard />`).
-- [ ] `<ContentBadge />` di `components/ui/`.
-- [ ] Regenerasi `src/types/database.ts`.
-- [ ] `docs/ERD.md`.
+- [x] Fungsi RLS `is_moderator()`, `is_admin()` + policy panel admin.
+- [x] Kolom `profiles`: `bio`, `display_name`, `is_private`, `role`.
+- [x] `src/lib/guard.tsx` (`getMyRole`, `<AdminGuard />`).
+- [x] `<ContentBadge />` di `components/ui/`.
+- [x] Regenerasi `src/types/database.ts`.
+- [x] `docs/ERD.md`.
 
 **Uji:** migrasi dijalankan di project live; anon read `plant_catalog` → 200;
 anon/user tidak bisa menulis tabel baru; `npm run verify` hijau di Windows.
@@ -81,7 +81,7 @@ anon/user tidak bisa menulis tabel baru; `npm run verify` hijau di Windows.
 ### Modul 1 — Auth, Profil, Privasi, Peran (Anggota 1)
 
 - [ ] `/forgot-password` dan `/reset-password` (Supabase `resetPasswordForEmail`
-      + deep link `seumulaproject://`). **Wajib diisi di Supabase Dashboard:
+      + deep link `seumula://`). **Wajib diisi di Supabase Dashboard:
       Redirect URL.**
 - [ ] `/settings`: bio, nama tampilan, avatar, toggle **akun privat**.
 - [ ] RLS membaca `is_private`: konten pemilik privat tidak dikembalikan ke

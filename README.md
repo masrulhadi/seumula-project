@@ -317,10 +317,12 @@ Jika database belum disiapkan, jalankan di Supabase Dashboard → **SQL Editor**
 1. Buka `supabase/schema.sql`, salin isinya, jalankan (Run).
 2. Buka `supabase/seed.sql`, salin isinya, jalankan (Run).
 
-`schema.sql` membuat delapan tabel, trigger profil otomatis, RLS dan policy
-per tabel, bucket Storage `plant-photos`/`avatars` beserta policy, serta grant
-untuk role `authenticated`. Skema bersifat idempotent, jadi aman dijalankan
-ulang.
+`schema.sql` membuat 14 tabel (8 tabel fondasi + `post_categories`,
+`post_images`, `tags`, `post_tags`, `notifications`, `reports`), trigger profil
+otomatis, RLS dan policy per tabel, bucket Storage `plant-photos`/`avatars`
+beserta policy, serta grant untuk role `authenticated`. Tujuh kategori awal
+posting di-seed langsung di sini. Skema bersifat idempotent, jadi aman
+dijalankan ulang.
 
 `seed.sql` mengisi 30 tanaman katalog beserta profil spesiesnya dan juga
 idempotent. Jalankan setelah `schema.sql` agar kolom profil spesies sudah
@@ -617,6 +619,7 @@ Jangan commit `dist/`.
 | [`GIT-WORKFLOW.md`](./GIT-WORKFLOW.md) | Alur branch, PR, review, merge, ritme harian |
 | [`docs/features/`](./docs/features/) | Spesifikasi dan kriteria penerimaan tiap fitur |
 | `docs/SETUP.md` | Setup per OS, troubleshooting, akses Supabase |
+| [`docs/ERD.md`](./docs/ERD.md) | Diagram relasi, keputusan desain, ringkasan RLS |
 | [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md) | Panduan kontribusi manusia dan AI agent |
 | [`PLAN.md`](./PLAN.md) | Rencana pengerjaan modul 0–6, defect yang harus ditutup, risiko |
 | [`SEUMULA_FEATURE_SPECIFICATION.md`](./SEUMULA_FEATURE_SPECIFICATION.md) | Spesifikasi fitur (sumber kebenaran produk) |
