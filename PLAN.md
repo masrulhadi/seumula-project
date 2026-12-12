@@ -37,17 +37,17 @@ Versi: 2.0 · 11 Desember 2026 · menggantikan rencana v1 (Expo-only).
 
 Ditemukan lewat verifikasi langsung ke database live dan kode.
 
-| ID | Masalah | Bukti | Ukuran |
-| --- | --- | --- | --- |
-| D1 | `plant_catalog` tidak bisa dibaca role `anon` (401) | `schema.sql` hanya `grant select ... to authenticated`, policy menargetkan `anon` | S |
-| D2 | `createPlant` tidak atomik (tanaman bisa tersimpan tanpa jadwal) | `src/services/plants.ts` insert lalu `createDefaultSchedules` tanpa transaksi | M |
-| D3 | `best_comment_id` bisa menunjuk komentar posting lain | `src/services/comments.ts` + FK di `schema.sql` | M |
-| D4 | Username case-sensitive; pola berbeda antara register & profil | `schema.sql`, `register.tsx`, `profile.tsx` | M |
-| D5 | CI tidak menjalankan `build:web` | `.github/workflows/ci.yml` | S |
-| D6 | Judul web & identitas aplikasi masih slug | `app.json`, `<title>` Vercel | S |
-| D7 | `post/new` menelan error daftar tanaman | `src/app/post/new.tsx` | S |
-| D8 | `updateProfile` bisa gagal setelah DB sukses | `src/services/profiles.ts` | S |
-| D9 | Janji "dijadwalkan 08.00" tanpa cek izin | `src/app/(tabs)/index.tsx` | S |
+| ID | Masalah | Bukti | Ukuran | Status |
+| --- | --- | --- | --- | --- |
+| D1 | `plant_catalog` tidak bisa dibaca role `anon` (401) | `schema.sql` hanya `grant select ... to authenticated`, policy `catalog_select` juga hanya untuk `authenticated` | S | ✅ 12 Des: grant + policy `catalog_select_anon`, migrasi `20261212000000_grant_catalog_anon.sql` sudah dijalankan di project live (anon → 200) |
+| D2 | `createPlant` tidak atomik (tanaman bisa tersimpan tanpa jadwal) | `src/services/plants.ts` insert lalu `createDefaultSchedules` tanpa transaksi | M | ⬜ |
+| D3 | `best_comment_id` bisa menunjuk komentar posting lain | `src/services/comments.ts` + FK di `schema.sql` | M | ⬜ |
+| D4 | Username case-sensitive; pola berbeda antara register & profil | `schema.sql`, `register.tsx`, `profile.tsx` | M | ⬜ |
+| D5 | CI tidak menjalankan `build:web` | `.github/workflows/ci.yml` | S | ✅ 12 Des: job `build-web` ditambahkan |
+| D6 | Judul web & identitas aplikasi masih slug | `app.json`, `<title>` Vercel | S | ⬜ |
+| D7 | `post/new` menelan error daftar tanaman | `src/app/post/new.tsx` | S | ⬜ |
+| D8 | `updateProfile` bisa gagal setelah DB sukses | `src/services/profiles.ts` | S | ⬜ |
+| D9 | Janji "dijadwalkan 08.00" tanpa cek izin | `src/app/(tabs)/index.tsx` | S | ⬜ |
 
 D3, D7, dan D8 akan ikut terselesaikan saat modul terkait ditulis ulang — cukup
 ditutup di PR modul masing-masing, bukan PR terpisah, kecuali D3 (butuh

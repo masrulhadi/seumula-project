@@ -180,6 +180,13 @@ drop policy if exists "catalog_select" on public.plant_catalog;
 create policy "catalog_select" on public.plant_catalog
   for select to authenticated using (true);
 
+-- Katalog adalah data referensi publik (tanpa data pribadi), sehingga boleh
+-- dibaca sebelum login. Ini yang membuat Ensiklopedia tetap terbuka saat sesi
+-- belum pulih atau tautan dibuka dari luar aplikasi.
+drop policy if exists "catalog_select_anon" on public.plant_catalog;
+create policy "catalog_select_anon" on public.plant_catalog
+  for select to anon using (true);
+
 -- user_plants: semua boleh melihat (untuk profil publik dan kartu di posting);
 -- hanya pemilik boleh tambah / ubah / hapus.
 drop policy if exists "plants_select" on public.user_plants;
@@ -254,6 +261,9 @@ create policy "likes_delete_own" on public.post_likes
 -- 4. GRANT (izin dasar tabel untuk role "authenticated")
 -- ---------------------------------------------------------------------
 grant usage on schema public to authenticated;
+-- "anon" hanya perlu membaca katalog (lihat policy catalog_select_anon).
+grant usage on schema public to anon;
+grant select                         on public.plant_catalog   to anon;
 grant select, update                 on public.profiles        to authenticated;
 grant select                         on public.plant_catalog   to authenticated;
 grant select, insert, update, delete on public.user_plants     to authenticated;
