@@ -28,10 +28,10 @@ Versi: 2.0 · 11 Desember 2026 · menggantikan rencana v1 (Expo-only).
 | Tabel | 8 tabel lama: `profiles`, `plant_catalog`, `user_plants`, `care_schedules`, `care_logs`, `community_posts`, `post_comments`, `post_likes` |
 | Kode | Auth, Kebun, Pengingat (jadwal tetap), Feed (filter label), Ensiklopedia, Komentar, Jawaban terbaik, Profil, Jurnal, floating tab bar |
 | Skema MVP belum ada | `post_images`, `post_categories`, `tags`, `post_tags`, `plant_stories`, `questions`, `answers`, `notifications`, `reports` |
-| Kolom baru belum ada | `profiles.bio/display_name/is_private/role`, `user_plants.condition_status/description/acquired_at`, `plant_catalog` (famili, asal, media, propagasi, hama) |
+| Kolom baru belum ada | `profiles.bio/display_name/is_private/role`, `user_plants.condition_status/description/acquired_at` |
 | CI | `lint`, `typecheck`, `windows-checks` (tanpa `build:web`) |
 | Perangkat | Belum pernah diuji di Expo Go |
-| Data demo | Hanya 15 baris katalog |
+| Data demo | 30 baris katalog dengan profil spesies |
 
 ### 1.1 Defect yang harus ditutup sebelum fitur baru
 
@@ -140,10 +140,11 @@ tanaman menghapus jadwal & notifikasi.
 
 ### Modul 5 — Ensiklopedia & Admin (Anggota 5)
 
-- [ ] Kolom `plant_catalog`: `family`, `origin`, `description`, `soil_mix`,
-      `propagation`, `common_issues`, `category`.
-- [ ] Ensiklopedia: filter kategori, penanda "Referensi" (`<ContentBadge />`).
-- [ ] Seed data spesies diperluas (minimal 20), **tanpa mengarang klaim medis**.
+- [x] Kolom `plant_catalog`: `family`, `origin`, `description`, `soil_mix`,
+      `propagation`, `common_issues`.
+- [x] Ensiklopedia: filter cepat (aman hewan, hemat air, cahaya rendah) dan
+      penanda "Referensi" pada detail.
+- [x] Seed data spesies diperluas menjadi 30, **tanpa mengarang klaim medis**.
 - [ ] `/(admin)`: dashboard ringkasan, kategori, pengelolaan ensiklopedia,
       laporan, pengguna (ubah peran).
 - [ ] RLS admin diperketat: hapus/sembunyikan konten oleh moderator/admin.

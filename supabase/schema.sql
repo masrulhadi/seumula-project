@@ -34,6 +34,16 @@ create table if not exists public.plant_catalog (
   created_at                 timestamptz not null default now()
 );
 
+-- Kolom profil spesies untuk Ensiklopedia (spesifikasi 3.4 / 4.8).
+-- Ditulis sebagai `alter table ... add column if not exists` agar database
+-- yang sudah dibuat sebelum kolom ini ada ikut diperbarui dengan aman.
+alter table public.plant_catalog add column if not exists family          text;
+alter table public.plant_catalog add column if not exists origin          text;
+alter table public.plant_catalog add column if not exists description   text;
+alter table public.plant_catalog add column if not exists soil_mix      text;
+alter table public.plant_catalog add column if not exists propagation   text;
+alter table public.plant_catalog add column if not exists common_issues text;
+
 -- 1.3 user_plants: tanaman di "Kebun Saya".
 create table if not exists public.user_plants (
   id            uuid primary key default gen_random_uuid(),
