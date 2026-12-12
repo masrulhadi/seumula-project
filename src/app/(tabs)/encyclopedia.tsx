@@ -1,14 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { CatalogCard } from "@/components/catalog/CatalogCard";
+import { CatalogSearch } from "@/components/catalog/CatalogSearch";
 import {
   ChipSelect,
   EmptyState,
   ErrorView,
-  Input,
   LoadingView,
   Screen,
   useFloatingTabBarSpace,
@@ -96,6 +96,10 @@ export default function EncyclopediaScreen() {
     () => items.filter((item) => item.water_frequency_days >= 10).length,
     [items],
   );
+  const petSafePicks = useMemo(
+    () => items.filter((item) => item.pet_safe).slice(0, 6),
+    [items],
+  );
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -173,14 +177,7 @@ export default function EncyclopediaScreen() {
       </View>
 
       <View style={styles.controls}>
-        <Input
-          placeholder="Cari nama atau famili…"
-          value={query}
-          onChangeText={setQuery}
-          leftIcon="search-outline"
-          autoCapitalize="none"
-          returnKeyType="search"
-        />
+        <CatalogSearch value={query} onChangeText={setQuery} />
 
         <ChipSelect
           options={FILTERS}
@@ -188,6 +185,47 @@ export default function EncyclopediaScreen() {
           onChange={setFilter}
         />
       </View>
+
+      {!isLoading && !error && !isFiltering && petSafePicks.length > 0 ? (
+        <View style={styles.rail}>
+          <View style={styles.railHeader}>
+            <View style={styles.railTitleWrap}>
+              <View style={styles.railTitleRow}>
+                <Ionicons name="paw-outline" size={15} color={colors.primary} />
+                <Text style={styles.railTitle}>Ramah hewan peliharaan</Text>
+              </View>
+              <Text style={styles.railSubtitle}>
+                Non-toksin untuk kucing & anjing menurut ASPCA
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Tampilkan semua tanaman yang aman untuk hewan"
+              hitSlop={8}
+              onPress={() => setFilter("aman")}
+              style={({ pressed }) => [pressed && styles.pressed]}
+            >
+              <Text style={styles.railAction}>Lihat semua</Text>
+            </Pressable>
+          </View>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.railContent}
+          >
+            {petSafePicks.map((item) => (
+              <View key={item.id} style={styles.railItem}>
+                <CatalogCard
+                  item={item}
+                  onPress={() => router.push(`/catalog/${item.id}`)}
+                  style={styles.railCard}
+                />
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       {!isLoading && !error ? (
         <View style={styles.resultRow}>
@@ -336,6 +374,51 @@ const styles = StyleSheet.create({
   controls: {
     gap: spacing.md,
     marginTop: spacing.lg,
+  },
+  rail: {
+    gap: spacing.md,
+    marginTop: spacing.lg,
+  },
+  railHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: spacing.md,
+  },
+  railTitleWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  railTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  railTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  railSubtitle: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textMuted,
+  },
+  railAction: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.primary,
+  },
+  railContent: {
+    gap: spacing.md,
+    paddingRight: spacing.xl,
+  },
+  railItem: {
+    width: 168,
+  },
+  railCard: {
+    flexBasis: "auto",
+    width: "100%",
   },
   resultRow: {
     flexDirection: "row",

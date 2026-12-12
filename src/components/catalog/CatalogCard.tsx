@@ -1,5 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 
 import { colors, radius, spacing, type IconName } from "@/components/ui";
 import type { PlantCatalog } from "@/types/database";
@@ -9,6 +16,7 @@ import { CatalogArtwork } from "./CatalogArtwork";
 type CatalogCardProps = {
   item: PlantCatalog;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 };
 
 const LIGHT_SHORT: Record<string, string> = {
@@ -23,7 +31,7 @@ const LIGHT_ICONS: Record<string, IconName> = {
   terang: "sunny-outline",
 };
 
-export function CatalogCard({ item, onPress }: CatalogCardProps) {
+export function CatalogCard({ item, onPress, style }: CatalogCardProps) {
   const lightLabel = item.light_requirement
     ? LIGHT_SHORT[item.light_requirement] ?? item.light_requirement
     : null;
@@ -36,7 +44,7 @@ export function CatalogCard({ item, onPress }: CatalogCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`Buka katalog ${item.common_name}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed, style]}
     >
       <View style={styles.artWrap}>
         <CatalogArtwork
