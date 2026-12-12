@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 
 import { TaskCard } from "@/components/care/TaskCard";
@@ -14,7 +14,19 @@ import {
   radius,
   spacing,
 } from "@/components/ui";
+import { getReminderPermission } from "@/services/notifications";
 import { useTasksStore } from "@/stores/tasks";
+
+type ReminderPermission = "granted" | "denied" | "undetermined" | null;
+
+const PERMISSION_TEXT: Record<string, string> = {
+  granted:
+    "Pengingat lokal aktif: pukul 08.00 untuk tugas 7 hari ke depan.",
+  denied:
+    "Izin notifikasi diblokir. Aktifkan di pengaturan perangkat agar pengingat muncul.",
+  undetermined:
+    "Izin notifikasi belum diberikan. Pengingat muncul setelah izin diaktifkan.",
+};
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -25,11 +37,38 @@ export default function HomeScreen() {
   const completingId = useTasksStore((state) => state.completingId);
   const load = useTasksStore((state) => state.load);
   const complete = useTasksStore((state) => state.complete);
+  const [permission, setPermission] = useState<ReminderPermission>(null);
 
   useFocusEffect(
     useCallback(() => {
       void load();
     }, [load]),
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS === "web") {
+        return;
+      }
+
+      let active = true;
+
+      getReminderPermission()
+        .then((status) => {
+          if (active) {
+            setPermission(status);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setPermission(null);
+          }
+        });
+
+      return () => {
+        active = false;
+      };
+    }, []),
   );
 
   const groups = useMemo(
@@ -76,12 +115,16 @@ export default function HomeScreen() {
       {Platform.OS !== "web" ? (
         <View style={styles.note}>
           <Ionicons
-            name="notifications-outline"
+            name={
+              permission === "granted"
+                ? "notifications-outline"
+                : "notifications-off-outline"
+            }
             size={16}
-            color={colors.textMuted}
+            color={permission === "granted" ? colors.primary : colors.textMuted}
           />
           <Text style={styles.noteText}>
-            Pengingat lokal dijadwalkan pukul 08.00 untuk tugas 7 hari ke depan.
+            {PERMISSION_TEXT[permission ?? "undetermined"]}
           </Text>
         </View>
       ) : null}

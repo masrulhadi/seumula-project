@@ -74,9 +74,15 @@ export async function updateProfile(input: {
 
   if (patch.username) {
     // Sinkronkan metadata auth agar layar lain yang membacanya tetap konsisten.
-    await supabase.auth.updateUser({
-      data: { username: data.username },
-    });
+    // Profil di database sudah tersimpan, jadi kegagalan langkah ini tidak boleh
+    // membuat seluruh penyimpanan terlihat gagal.
+    try {
+      await supabase.auth.updateUser({
+        data: { username: data.username },
+      });
+    } catch {
+      // Best-effort: metadata auth hanya salinan, sumber kebenaran tetap tabel.
+    }
   }
 
   return data;

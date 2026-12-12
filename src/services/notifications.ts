@@ -40,10 +40,33 @@ function dueDateAtEight(dueDate: string): Date | null {
   return trigger;
 }
 
+/**
+ * Status izin notifikasi saat ini, tanpa memicu dialog permintaan.
+ * `null` di web atau bila modul native tidak tersedia.
+ */
+export async function getReminderPermission(): Promise<
+  "granted" | "denied" | "undetermined" | null
+> {
+  if (Platform.OS === "web") {
+    return null;
+  }
+
+  const notifications = await loadNotifications();
+  const current = await notifications.getPermissionsAsync();
+
+  if (
+    current.granted ||
+    current.ios?.status === notifications.IosAuthorizationStatus.PROVISIONAL
+  ) {
+    return "granted";
+  }
+
+  return current.canAskAgain ? "undetermined" : "denied";
+}
+
 async function ensurePermission(
   notifications: NotificationsModule,
-): Promise<boolean> {
-  const current = await notifications.getPermissionsAsync();
+): Promise<boolean> {  const current = await notifications.getPermissionsAsync();
 
   if (
     current.granted ||

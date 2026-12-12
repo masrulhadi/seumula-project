@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   Button,
@@ -40,6 +40,8 @@ export default function NewPostScreen() {
 
   const [plants, setPlants] = useState<UserPlant[]>([]);
   const [isLoadingPlants, setIsLoadingPlants] = useState(true);
+  const [plantsError, setPlantsError] = useState<string | null>(null);
+  const [plantsReloadKey, setPlantsReloadKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -52,8 +54,12 @@ export default function NewPostScreen() {
           setPlants(data);
         }
       })
-      .catch(() => {
-        // Daftar tanaman hanya opsional untuk ditautkan.
+      .catch((loadError: unknown) => {
+        if (active) {
+          setPlantsError(
+            errorMessage(loadError, "Gagal memuat daftar tanaman."),
+          );
+        }
       })
       .finally(() => {
         if (active) {
@@ -64,7 +70,13 @@ export default function NewPostScreen() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [plantsReloadKey]);
+
+  function retryPlants() {
+    setPlantsError(null);
+    setIsLoadingPlants(true);
+    setPlantsReloadKey((key) => key + 1);
+  }
 
   const plantOptions: ChipOption<string>[] = [
     { value: NO_PLANT, label: "Tanpa tanaman", icon: "leaf-outline" },
@@ -156,6 +168,21 @@ export default function NewPostScreen() {
 
         {isLoadingPlants ? (
           <Text style={styles.muted}>Memuat daftar tanaman…</Text>
+        ) : plantsError ? (
+          <View style={styles.plantsError}>
+            <Text style={styles.muted}>
+              {plantsError} Posting tetap bisa dibuat tanpa tautan.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Muat ulang daftar tanaman"
+              hitSlop={8}
+              onPress={retryPlants}
+              style={({ pressed }) => [pressed && styles.pressed]}
+            >
+              <Text style={styles.retryText}>Coba lagi</Text>
+            </Pressable>
+          </View>
         ) : plants.length === 0 ? (
           <Text style={styles.muted}>
             Belum ada tanaman di kebun. Posting tetap bisa dibuat tanpa tautan.
@@ -213,5 +240,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     color: colors.textMuted,
+  },
+  plantsError: {
+    gap: spacing.xs,
+  },
+  retryText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: colors.primary,
+  },
+  pressed: {
+    opacity: 0.7,
   },
 });
