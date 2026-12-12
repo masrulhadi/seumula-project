@@ -6,6 +6,8 @@ import type { IconName } from "./theme";
 
 type BadgeTone = "primary" | "neutral" | "warning" | "danger";
 
+export type { BadgeTone };
+
 type BadgeProps = {
   label: string;
   tone?: BadgeTone;
