@@ -1,12 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { colors, radius, type IconName } from "@/components/ui";
+import { catalogImage } from "@/lib/catalogImages";
 import type { PlantCatalog } from "@/types/database";
 
 type CatalogArtworkProps = {
-  item: Pick<PlantCatalog, "common_name" | "image_url" | "light_requirement">;
+  item: Pick<
+    PlantCatalog,
+    "common_name" | "scientific_name" | "image_url" | "light_requirement"
+  >;
   style?: StyleProp<ViewStyle>;
   iconSize?: number;
   showLightBadge?: boolean;
@@ -85,8 +90,9 @@ function lightIcon(light: string | null): IconName | null {
 }
 
 /**
- * Ilustrasi katalog: memakai foto bila tersedia, atau komposisi dedaunan lembut
- * dengan palet yang konsisten. Tetap rapi walau `image_url` belum diisi.
+ * Ilustrasi katalog: memakai foto lokal bila tersedia, lalu `image_url`, atau
+ * komposisi dedaunan lembut dengan palet yang konsisten. Tetap rapi walau
+ * `image_url` belum diisi.
  */
 export function CatalogArtwork({
   item,
@@ -94,8 +100,13 @@ export function CatalogArtwork({
   iconSize = 32,
   showLightBadge = true,
 }: CatalogArtworkProps) {
+  const [remoteFailed, setRemoteFailed] = useState(false);
   const palette = PALETTES[hashName(item.common_name) % PALETTES.length];
   const icon = lightIcon(item.light_requirement);
+  const localImage = catalogImage(item);
+  const remoteImage =
+    !localImage && item.image_url && !remoteFailed ? item.image_url : null;
+  const source = localImage ?? (remoteImage ? { uri: remoteImage } : null);
 
   return (
     <View
@@ -103,12 +114,13 @@ export function CatalogArtwork({
       accessible={false}
       style={[styles.container, { backgroundColor: palette.background }, style]}
     >
-      {item.image_url ? (
+      {source ? (
         <Image
-          source={{ uri: item.image_url }}
+          source={source}
           style={styles.image}
           contentFit="cover"
           transition={200}
+          onError={localImage ? undefined : () => setRemoteFailed(true)}
         />
       ) : (
         <>
