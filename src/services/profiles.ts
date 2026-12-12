@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { normalizeUsername } from "@/lib/username";
 import type { Profile, TableUpdate } from "@/types/database";
 
 async function currentUserId(): Promise<string> {
@@ -47,7 +48,7 @@ export async function updateProfile(input: {
   const patch: TableUpdate<"profiles"> = {};
 
   if (input.username !== undefined) {
-    patch.username = input.username.trim();
+    patch.username = normalizeUsername(input.username);
   }
 
   if (input.avatar_url !== undefined) {
@@ -68,6 +69,11 @@ export async function updateProfile(input: {
   if (error) {
     if (error.code === "23505") {
       throw new Error("Username sudah dipakai. Pilih yang lain.");
+    }
+    if (error.code === "23514") {
+      throw new Error(
+        "Username 3–20 karakter, hanya huruf kecil, angka, dan garis bawah.",
+      );
     }
     throw new Error("Gagal menyimpan profil. Coba lagi.");
   }

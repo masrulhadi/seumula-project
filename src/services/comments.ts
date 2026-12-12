@@ -129,6 +129,9 @@ export async function markBestAnswer(
     .eq("user_id", userId);
 
   if (error) {
+    if (error.code === "23514") {
+      throw new Error("Komentar itu bukan bagian dari posting ini.");
+    }
     throw new Error("Gagal menandai jawaban terbaik.");
   }
 }

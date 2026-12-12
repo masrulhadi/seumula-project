@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { normalizeUsername } from "@/lib/username";
 
 function mapAuthError(message: string): string {
   const normalized = message.toLowerCase();
@@ -37,7 +38,7 @@ export async function signUp(
     email: email.trim(),
     password,
     options: {
-      data: { username: username.trim().toLowerCase() },
+      data: { username: normalizeUsername(username) },
     },
   });
 

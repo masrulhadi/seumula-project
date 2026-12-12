@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "seumula-project",
+    "name": "Seumula",
     "slug": "seumula-project",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "seumulaproject",
+    "scheme": "seumula",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

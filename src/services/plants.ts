@@ -1,12 +1,10 @@
 import { errorMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
-import { createDefaultSchedules } from "@/services/care";
-import { cancelPlantNotifications } from "@/services/notifications";
-import type {
-  TableInsert,
-  TableUpdate,
-  UserPlant,
-} from "@/types/database";
+import {
+  cancelPlantNotifications,
+  syncNotifications,
+} from "@/services/notifications";
+import type { TableUpdate, UserPlant } from "@/types/database";
 
 export type CreatePlantInput = {
   nickname: string;
@@ -82,28 +80,28 @@ export async function getPlant(id: string): Promise<UserPlant> {
 }
 
 export async function createPlant(input: CreatePlantInput): Promise<UserPlant> {
-  const userId = await currentUserId();
-
-  const insert: TableInsert<"user_plants"> = {
-    user_id: userId,
-    nickname: input.nickname.trim(),
-    species_name: input.species_name?.trim() || null,
-    location_type: input.location_type ?? null,
-    photo_url: input.photo_url ?? null,
-    catalog_id: input.catalog_id ?? null,
-  };
-
+  // Tanaman + dua jadwal awalnya dibuat dalam satu transaksi di database
+  // (RPC `create_plant_with_schedules`), sehingga tidak ada tanaman tanpa
+  // jadwal bila salah satu langkah gagal.
   const { data, error } = await supabase
-    .from("user_plants")
-    .insert(insert)
-    .select()
+    .rpc("create_plant_with_schedules", {
+      p_nickname: input.nickname.trim(),
+      p_species_name: input.species_name?.trim() || null,
+      p_location_type: input.location_type ?? null,
+      p_photo_url: input.photo_url ?? null,
+      p_catalog_id: input.catalog_id ?? null,
+    })
     .single();
 
   if (error) {
     throw new Error("Gagal menyimpan tanaman. Coba lagi.");
   }
 
-  await createDefaultSchedules(data.id, data.catalog_id);
+  try {
+    await syncNotifications();
+  } catch {
+    // Notifikasi tidak boleh menggagalkan penyimpanan tanaman.
+  }
 
   return data;
 }

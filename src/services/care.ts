@@ -23,9 +23,6 @@ export type UpdateScheduleInput = {
   isActive?: boolean;
 };
 
-const DEFAULT_WATER_DAYS = 7;
-const DEFAULT_FERTILIZE_DAYS = 30;
-
 export function taskStatus(nextDueDate: string, today = new Date()): {
   status: TaskStatus;
   daysUntil: number;
@@ -54,61 +51,8 @@ async function safeSyncNotifications(): Promise<void> {
 }
 
 /**
- * Membuat jadwal `water` dan `fertilize` untuk tanaman baru. Interval diambil
- * dari katalog bila ada; jika tidak, 7 hari (siram) dan 30 hari (pupuk).
+ * Semua tugas aktif milik pengguna, terurut dari yang paling mendesak.
  */
-export async function createDefaultSchedules(
-  userPlantId: string,
-  catalogId: string | null,
-): Promise<void> {
-  let waterDays = DEFAULT_WATER_DAYS;
-  let fertilizeDays = DEFAULT_FERTILIZE_DAYS;
-
-  if (catalogId) {
-    const { data: catalog } = await supabase
-      .from("plant_catalog")
-      .select("water_frequency_days, fertilizer_frequency_days")
-      .eq("id", catalogId)
-      .maybeSingle();
-
-    if (catalog) {
-      waterDays = catalog.water_frequency_days || DEFAULT_WATER_DAYS;
-      fertilizeDays =
-        catalog.fertilizer_frequency_days || DEFAULT_FERTILIZE_DAYS;
-    }
-  }
-
-  const today = new Date();
-  const rows = [
-    {
-      user_plant_id: userPlantId,
-      task_type: "water",
-      interval_days: waterDays,
-      next_due_date: toDateOnly(addDays(today, waterDays)),
-    },
-    {
-      user_plant_id: userPlantId,
-      task_type: "fertilize",
-      interval_days: fertilizeDays,
-      next_due_date: toDateOnly(addDays(today, fertilizeDays)),
-    },
-  ];
-
-  const { error } = await supabase
-    .from("care_schedules")
-    .upsert(rows, {
-      onConflict: "user_plant_id,task_type",
-      ignoreDuplicates: true,
-    });
-
-  if (error) {
-    throw new Error("Gagal membuat jadwal perawatan.");
-  }
-
-  await safeSyncNotifications();
-}
-
-/** Semua tugas aktif milik pengguna, terurut dari yang paling mendesak. */
 export async function listTasks(): Promise<CareTask[]> {
   const today = new Date();
   const rows = await fetchSchedules({ activeOnly: true });
