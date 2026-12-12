@@ -302,8 +302,9 @@ export default function CatalogDetailScreen() {
                 color={colors.textMuted}
               />
               <Text style={styles.noteText}>
-                Status hewan peliharaan mengikuti daftar ASPCA. Tetap awasi
-                hewan dan konsultasikan ke dokter hewan bila ragu.
+                Panduan ini bersifat umum, bukan diagnosis. Status hewan
+                peliharaan mengikuti daftar ASPCA; tetap awasi hewan dan
+                konsultasikan ke dokter hewan bila ragu.
               </Text>
             </View>
           </Card>
