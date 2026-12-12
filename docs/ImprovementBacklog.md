@@ -1,5 +1,18 @@
 # Saran Perbaikan — Seumula
 
+> **ARSIP (11 Desember 2026).** Dokumen ini adalah hasil audit pada 11 Desember
+> 2026, sebelum arah produk diperbarui ke
+> [`../SEUMULA_FEATURE_SPECIFICATION.md`](../SEUMULA_FEATURE_SPECIFICATION.md)
+> v2.0. Sebagian temuannya **sudah selesai** (floating tab bar, padding feed,
+> filter label) dan sebagian lain **digantikan** oleh rencana modul di
+> [`../PLAN.md`](../PLAN.md). Jangan memakai dokumen ini sebagai rencana kerja.
+> Rencana terkini dan defect yang masih terbuka (D1–D9) ada di `PLAN.md` §1.1.
+>
+> Kategori barrel UI (`FeaturePlaceholder`, `RouteStub`) akan diputuskan di
+> `chore/cleanup` sesuai modul 0.
+
+<!-- Isi di bawah dipertahankan sebagai catatan historis; jangan diubah. -->
+
 Dokumen ini merangkum hasil audit terhadap branch `feat/floating-bottom-nav`
 pada 11 Desember 2026. Ini **dokumen saja**: belum ada kode yang diubah,
 di-commit, atau di-push.

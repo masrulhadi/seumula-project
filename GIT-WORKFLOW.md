@@ -12,7 +12,7 @@ di Git Graph dan riwayat commit tetap utuh.
 git checkout main && git pull origin main      # 1. selalu mulai dari main terbaru
 git checkout -b feat/nama-fitur                # 2. satu fitur = satu branch
 # ...kerjakan, lalu sebelum commit:
-npm run check                                  # 3. lint + typecheck harus bersih
+npm run verify                                 # 3. lint + typecheck + build web harus bersih
 git add . && git commit -m "feat: tambah form tanaman"
 git push -u origin feat/nama-fitur             # 4. push, lalu buka Pull Request di GitHub
 ```
@@ -43,10 +43,9 @@ Tim memakai Windows dan Linux/macOS, jadi:
 Panduan lengkap: [`docs/SETUP.md`](./docs/SETUP.md).
 
 ## Aturan
-1. **Branch** (satu per anggota di awal): `feat/core-auth-garden`,
-   `feat/care-reminders`, `feat/community-feed`, `feat/plant-encyclopedia`,
-   `feat/comments-profile-journal`. Perbaikan: `fix/...`, dokumen: `docs/...`,
-   tooling: `chore/...` atau `ci/...`.
+1. **Branch** per fitur/modul: `feat/...`, `fix/...`, `docs/...`, `chore/...`,
+   `ci/...`. Pembagian modul ada di `PLAN.md` §2 dan penamaan modul di
+   `CONTRACTS.md` §2.
 2. **Commit** memakai awalan `feat:`, `fix:`, `docs:`, `chore:`. Bagi
    perubahan menjadi beberapa commit kecil, rapi, dan deskriptif.
 3. **PR kecil** (idealnya di bawah 400 baris). PR besar sulit direview dan
@@ -63,8 +62,12 @@ Panduan lengkap: [`docs/SETUP.md`](./docs/SETUP.md).
 8. **Skema database** hanya berubah lewat PR ke `supabase/schema.sql` yang
    disetujui Anggota 1. Jangan ubah tabel langsung di dashboard Supabase.
    Setelah skema berubah, Anggota 1 membuat ulang `src/types/database.ts`.
-9. **Perubahan dokumen** (`docs/`, `AGENTS.md`) juga lewat PR. Dokumen di repo
-   adalah sumber kebenaran.
+9. **Perubahan dokumen** (`docs/`, `AGENTS.md`, `SEUMULA_FEATURE_SPECIFICATION.md`)
+   juga lewat PR. Dokumen di repo adalah sumber kebenaran; bila bertentangan,
+   `SEUMULA_FEATURE_SPECIFICATION.md` yang menang.
+10. **Perubahan arah produk** (stack, prioritas MVP, putuskan fitur) wajib
+    diperbarui di `SEUMULA_FEATURE_SPECIFICATION.md`, `PRD.md`, `PLAN.md`, dan
+    `CONTRACTS.md` **dalam PR yang sama** agar dokumen tidak saling bertentangan.
 
 ## Checklist sebelum membuka PR
 - [ ] Kriteria penerimaan di file fitur terpenuhi, dicoba di Expo Go
@@ -72,7 +75,7 @@ Panduan lengkap: [`docs/SETUP.md`](./docs/SETUP.md).
 - [ ] `npm run check` dan `npm run build:web` bersih
 - [ ] Tidak menyentuh file milik anggota lain (lihat `CONTRACTS.md`)
 - [ ] Tidak menambah perintah shell khusus OS (atau sudah didokumentasikan)
-- [ ] Deskripsi PR menyebut fitur, ID kebutuhan (mis. F3.1), dan cara mengujinya
+- [ ] Deskripsi PR menyebut fitur, ID kebutuhan (mis. MVP §6 no. 8), dan cara mengujinya
 
 ## Checklist reviewer
 - [ ] Sesuai file fitur dan `CONTRACTS.md`
@@ -83,4 +86,5 @@ Panduan lengkap: [`docs/SETUP.md`](./docs/SETUP.md).
 ## Ritme harian (kerja dari rumah)
 Kirim kabar singkat di grup setiap hari, dengan tiga baris: **Kemarin selesai**,
 **Hari ini mengerjakan**, **Terhambat oleh**. Jika terhambat karena anggota
-lain, sebut namanya langsung. Hari 6 tidak ada fitur baru, hanya perbaikan.
+lain, sebut namanya langsung. Selesaikan modul satu per satu sesuai urutan di
+`PLAN.md` §2; modul 0 (fondasi skema) harus selesai lebih dulu.
