@@ -33,7 +33,12 @@ export function FeaturedCatalogCard({
       <View style={styles.artWrap}>
         <CatalogArtwork item={item} style={styles.art} iconSize={72} />
 
-        <View style={[styles.categoryPill, { backgroundColor: colors.surface, borderColor: meta.accent }]}>
+        <View
+          style={[
+            styles.categoryPill,
+            { backgroundColor: colors.surface, borderColor: meta.accent },
+          ]}
+        >
           <MaterialCommunityIcons
             name={meta.icon}
             size={12}
