@@ -21,8 +21,9 @@ Konsep Pengembangan Aplikasi Web dan Mobile.
 - **Login:** email dan password, dengan reset password. Google OAuth di luar MVP.
 - **Backend:** Supabase (Postgres, Auth, Storage) dengan Row Level Security.
 - **Notifikasi:** lokal di perangkat, pukul 08.00, dan tidak berjalan di web.
-- **Data awal:** `supabase/seed.sql` hanya mengisi 15 tanaman katalog. Belum
-  ada akun dan posting contoh; buat akun/posting sendiri untuk menguji.
+- **Data awal:** `supabase/seed.sql` mengisi 30 tanaman katalog lengkap dengan
+  famili, asal, media tanam, perbanyakan, dan masalah umum. Belum ada akun dan
+  posting contoh; buat akun/posting sendiri untuk menguji.
 - **Cara terbaik mulai:** baca bagian [Mulai menjalankan](#mulai-jalankan),
   lalu ikuti checklist uji alur utama di bagian itu.
 
@@ -321,8 +322,9 @@ per tabel, bucket Storage `plant-photos`/`avatars` beserta policy, serta grant
 untuk role `authenticated`. Skema bersifat idempotent, jadi aman dijalankan
 ulang.
 
-`seed.sql` mengisi 15 tanaman katalog dan juga idempotent. Seed **tidak**
-membuat akun atau posting contoh.
+`seed.sql` mengisi 30 tanaman katalog beserta profil spesiesnya dan juga
+idempotent. Jalankan setelah `schema.sql` agar kolom profil spesies sudah
+tersedia. Seed **tidak** membuat akun atau posting contoh.
 
 Biasanya hanya maintainer/anggota dengan role Supabase yang cukup menjalankan
 schema. Jika kamu punya role **Developer**, kamu bisa menjalankan SQL Editor,
@@ -625,7 +627,7 @@ Jangan commit `dist/`.
 
 - Onboarding terpadu belum ada; pengguna bisa langsung menambah tanaman dari
   Kebun atau Ensiklopedia.
-- Seed hanya berisi katalog 15 tanaman; data demo (akun/posting) belum ada.
+- Seed hanya berisi katalog 30 tanaman; data demo (akun/posting) belum ada.
 - Google OAuth, follow, bookmark, feed populer, dan balasan komentar
   berjenjang berada di luar MVP.
 - Notifikasi lokal hanya berjalan di perangkat, bukan web; uji di perangkat/Expo Go.
