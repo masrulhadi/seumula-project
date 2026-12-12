@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   name: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "800",
     letterSpacing: -0.2,
     color: colors.text,
