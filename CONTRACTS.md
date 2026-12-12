@@ -96,6 +96,7 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 | `action_type` (log) | `water`, `fertilize`, `prune`, `repot`, `mist`, `other`, `progress_photo`, `note` |
 | `label` (posting lama) | `pamer`, `tanya`, `tips` — digantikan `category_id` |
 | `light_requirement` | `rendah`, `sedang`, `terang` |
+| `plant_catalog.category` | `daun`, `sukulen`, `kaktus`, `bunga`, `merambat`, `pohon` |
 | `humidity_level` | `rendah`, `sedang`, `tinggi` |
 | `post_categories.slug` | `plant_care`, `plant_problem`, `plant_collection`, `gardening_tips`, `plant_propagation`, `success_stories`, `failed_experiments` |
 | `plant_stories.outcome_status` | `berhasil`, `gagal`, `berlangsung`, `belum_diketahui` |

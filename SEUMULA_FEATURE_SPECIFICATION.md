@@ -263,11 +263,11 @@ dapat memilih membagikan cerita/perkembangan ke komunitas.
 
 ### 4.8 Ensiklopedia Tanaman
 
-Data: nama umum ✅, nama ilmiah ✅, **famili** ❌, **asal** ❌, deskripsi ❌,
-kebutuhan cahaya ✅, kebutuhan air ✅, **media tanam** ❌, **propagasi** ❌,
-panduan perawatan ✅, **masalah/hama umum** ❌.
+Data: nama umum ✅, nama ilmiah ✅, famili ✅, asal ✅, deskripsi ✅,
+kebutuhan cahaya ✅, kebutuhan air ✅, media tanam ✅, propagasi ✅,
+panduan perawatan ✅, masalah/hama umum ✅.
 
-Fitur: katalog ✅, cari ✅, filter kategori ❌, detail ✅, panduan ✅.
+Fitur: katalog ✅, cari ✅, filter kategori ✅, detail ✅, panduan ✅.
 
 Aturan: data dikelola admin/editor; bedakan visual dari konten komunitas;
 jangan tampilkan klaim sebagai fakta pasti tanpa sumber.
