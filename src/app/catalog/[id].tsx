@@ -1,11 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { CatalogArtwork } from "@/components/catalog/CatalogArtwork";
 import {
-  Badge,
   Button,
   Card,
   ErrorView,
@@ -15,10 +14,9 @@ import {
   colors,
   radius,
   spacing,
+  type IconName,
 } from "@/components/ui";
-import type { IconName } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
-import { HUMIDITY_LABELS, LIGHT_LABELS } from "@/lib/labels";
 import { getCatalogItem } from "@/services/catalog";
 import type { PlantCatalog } from "@/types/database";
 
@@ -27,6 +25,60 @@ type CareStat = {
   label: string;
   value: string;
 };
+
+const LIGHT_SHORT: Record<string, string> = {
+  rendah: "Rendah",
+  sedang: "Sedang",
+  terang: "Terang",
+};
+
+const LIGHT_ICONS: Record<string, IconName> = {
+  rendah: "moon-outline",
+  sedang: "partly-sunny-outline",
+  terang: "sunny-outline",
+};
+
+const HUMIDITY_SHORT: Record<string, string> = {
+  rendah: "Rendah",
+  sedang: "Sedang",
+  tinggi: "Tinggi",
+};
+
+type SectionHeaderProps = {
+  icon: IconName;
+  title: string;
+};
+
+function SectionHeader({ icon, title }: SectionHeaderProps) {
+  return (
+    <View style={styles.sectionHeader}>
+      <View style={styles.sectionIcon}>
+        <Ionicons name={icon} size={15} color={colors.primary} />
+      </View>
+      <Text style={styles.sectionTitle}>{title}</Text>
+    </View>
+  );
+}
+
+type InfoRowProps = {
+  icon: IconName;
+  label: string;
+  value: string;
+};
+
+function InfoRow({ icon, label, value }: InfoRowProps) {
+  return (
+    <View style={styles.infoRow}>
+      <View style={styles.infoIcon}>
+        <Ionicons name={icon} size={15} color={colors.accent} />
+      </View>
+      <View style={styles.infoBody}>
+        <Text style={styles.infoLabel}>{label}</Text>
+        <Text style={styles.infoValue}>{value}</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function CatalogDetailScreen() {
   const router = useRouter();
@@ -80,25 +132,27 @@ export default function CatalogDetailScreen() {
         {
           icon: "water-outline",
           label: "Siram",
-          value: `Setiap ${item.water_frequency_days} hari`,
+          value: `${item.water_frequency_days} hari sekali`,
         },
         {
           icon: "nutrition-outline",
           label: "Pupuk",
-          value: `Setiap ${item.fertilizer_frequency_days} hari`,
+          value: `${item.fertilizer_frequency_days} hari sekali`,
         },
         {
-          icon: "sunny-outline",
+          icon: item.light_requirement
+            ? LIGHT_ICONS[item.light_requirement] ?? "sunny-outline"
+            : "sunny-outline",
           label: "Cahaya",
           value: item.light_requirement
-            ? LIGHT_LABELS[item.light_requirement] ?? item.light_requirement
+            ? LIGHT_SHORT[item.light_requirement] ?? item.light_requirement
             : "—",
         },
         {
           icon: "thermometer-outline",
           label: "Kelembapan",
           value: item.humidity_level
-            ? HUMIDITY_LABELS[item.humidity_level] ?? item.humidity_level
+            ? HUMIDITY_SHORT[item.humidity_level] ?? item.humidity_level
             : "—",
         },
       ]
@@ -123,50 +177,120 @@ export default function CatalogDetailScreen() {
         />
       ) : item ? (
         <View style={styles.content}>
-          {item.image_url ? (
-            <Image
-              source={{ uri: item.image_url }}
-              style={styles.photo}
-              contentFit="cover"
-              transition={200}
+          <View style={styles.hero}>
+            <CatalogArtwork
+              item={item}
+              style={styles.heroArt}
+              iconSize={64}
+              showLightBadge={false}
             />
-          ) : (
-            <View style={[styles.photo, styles.photoFallback]}>
-              <Ionicons name="leaf-outline" size={48} color={colors.primary} />
-              <Text style={styles.photoFallbackText}>
-                Foto katalog belum tersedia
+
+            <View style={styles.referencePill}>
+              <Ionicons name="book" size={11} color={colors.primary} />
+              <Text style={styles.referenceText}>Referensi</Text>
+            </View>
+
+            <View
+              style={[
+                styles.petPill,
+                item.pet_safe ? styles.petPillSafe : styles.petPillWarning,
+              ]}
+            >
+              <Ionicons
+                name={item.pet_safe ? "paw" : "warning"}
+                size={13}
+                color={item.pet_safe ? colors.primary : colors.warning}
+              />
+              <Text
+                style={[
+                  styles.petPillText,
+                  {
+                    color: item.pet_safe ? colors.primary : colors.warning,
+                  },
+                ]}
+              >
+                {item.pet_safe ? "Aman untuk hewan" : "Jauhkan dari hewan"}
               </Text>
             </View>
-          )}
+          </View>
 
-          <View style={styles.titleRow}>
-            <View style={styles.titleWrap}>
-              <Text style={styles.name}>{item.common_name}</Text>
-              {item.scientific_name ? (
-                <Text style={styles.scientific}>{item.scientific_name}</Text>
-              ) : null}
-            </View>
-            <Badge
-              label={item.pet_safe ? "Aman hewan" : "Hati-hati hewan"}
-              tone={item.pet_safe ? "primary" : "warning"}
-              icon={item.pet_safe ? "paw-outline" : "warning-outline"}
-            />
+          <View style={styles.titleBlock}>
+            <Text style={styles.name}>{item.common_name}</Text>
+            {item.scientific_name ? (
+              <Text style={styles.scientific}>{item.scientific_name}</Text>
+            ) : null}
           </View>
 
           <View style={styles.statGrid}>
             {stats.map((stat) => (
               <Card key={stat.label} tone="muted" style={styles.statCard}>
-                <Ionicons name={stat.icon} size={20} color={colors.primary} />
+                <Ionicons name={stat.icon} size={19} color={colors.primary} />
                 <Text style={styles.statLabel}>{stat.label}</Text>
                 <Text style={styles.statValue}>{stat.value}</Text>
               </Card>
             ))}
           </View>
 
+          {item.description || item.family || item.origin ? (
+            <Card style={styles.card}>
+              <SectionHeader
+                icon="information-circle-outline"
+                title="Tentang tanaman"
+              />
+              {item.description ? (
+                <Text style={styles.paragraph}>{item.description}</Text>
+              ) : null}
+              {item.family ? (
+                <InfoRow
+                  icon="leaf-outline"
+                  label="Famili"
+                  value={item.family}
+                />
+              ) : null}
+              {item.origin ? (
+                <InfoRow
+                  icon="globe-outline"
+                  label="Asal"
+                  value={item.origin}
+                />
+              ) : null}
+            </Card>
+          ) : null}
+
           {item.care_guide ? (
-            <Card>
-              <Text style={styles.cardTitle}>Panduan perawatan</Text>
-              <Text style={styles.guide}>{item.care_guide}</Text>
+            <Card style={styles.card}>
+              <SectionHeader icon="leaf-outline" title="Panduan perawatan" />
+              <Text style={styles.paragraph}>{item.care_guide}</Text>
+            </Card>
+          ) : null}
+
+          {item.soil_mix || item.propagation ? (
+            <Card style={styles.card}>
+              <SectionHeader
+                icon="flower-outline"
+                title="Menanam & memperbanyak"
+              />
+              {item.soil_mix ? (
+                <InfoRow
+                  icon="layers-outline"
+                  label="Media tanam"
+                  value={item.soil_mix}
+                />
+              ) : null}
+              {item.propagation ? (
+                <InfoRow
+                  icon="git-branch-outline"
+                  label="Perbanyakan"
+                  value={item.propagation}
+                />
+              ) : null}
+            </Card>
+          ) : null}
+
+          {item.common_issues ? (
+            <Card style={styles.card}>
+              <SectionHeader icon="bug-outline" title="Masalah umum" />
+              <Text style={styles.paragraph}>{item.common_issues}</Text>
             </Card>
           ) : null}
 
@@ -185,7 +309,7 @@ export default function CatalogDetailScreen() {
           </Card>
 
           <Button
-            title="Tambahkan ke kebun"
+            title="Tambahkan ke Kebun Saya"
             onPress={() => router.push(`/plant/new?catalog_id=${item.id}`)}
             fullWidth
           />
@@ -200,39 +324,64 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.xl,
   },
-  photo: {
-    width: "100%",
-    height: 220,
+  hero: {
+    overflow: "hidden",
     borderRadius: radius.xl,
-    backgroundColor: colors.surfaceMuted,
   },
-  photoFallback: {
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: colors.border,
+  heroArt: {
+    width: "100%",
+    height: 228,
+    borderRadius: radius.xl,
   },
-  photoFallbackText: {
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  titleRow: {
+  referencePill: {
+    position: "absolute",
+    top: spacing.md,
+    left: spacing.md,
     flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: spacing.md,
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
+    backgroundColor: "rgba(255, 255, 255, 0.92)",
   },
-  titleWrap: {
-    flex: 1,
-    gap: 2,
+  referenceText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: colors.primary,
+  },
+  petPill: {
+    position: "absolute",
+    left: spacing.md,
+    bottom: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
+  petPillSafe: {
+    backgroundColor: "rgba(255, 255, 255, 0.94)",
+    borderColor: colors.primarySoft,
+  },
+  petPillWarning: {
+    backgroundColor: "rgba(251, 242, 226, 0.96)",
+    borderColor: "rgba(169, 118, 42, 0.25)",
+  },
+  petPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  titleBlock: {
+    gap: 3,
   },
   name: {
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 28,
+    lineHeight: 34,
     fontWeight: "800",
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     color: colors.text,
   },
   scientific: {
@@ -252,9 +401,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
     textTransform: "uppercase",
     color: colors.textMuted,
   },
@@ -263,15 +412,60 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.text,
   },
-  cardTitle: {
+  card: {
+    gap: spacing.md,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  sectionIcon: {
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+  },
+  sectionTitle: {
     fontSize: 15,
     fontWeight: "700",
     color: colors.text,
   },
-  guide: {
+  paragraph: {
     fontSize: 14,
     lineHeight: 21,
     color: colors.textMuted,
+  },
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.md,
+  },
+  infoIcon: {
+    width: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  infoBody: {
+    flex: 1,
+    gap: 1,
+  },
+  infoLabel: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+    color: colors.textSubtle,
+  },
+  infoValue: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.text,
   },
   noteRow: {
     flexDirection: "row",
