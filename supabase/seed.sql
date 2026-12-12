@@ -8,6 +8,8 @@
 -- Non-Toxic Plants. `pet_safe = true` berarti tanaman terdaftar non-toksin
 -- untuk kucing dan anjing; bukan berarti tanaman boleh dimakan bebas.
 -- Isi panduan bersifat rujukan umum, bukan diagnosis atau saran medis.
+-- Foto: Wikimedia Commons (CC BY, CC BY-SA, atau public domain).
+-- Kredit lengkap tiap foto ada di docs/IMAGE_CREDITS.md.
 -- =====================================================================
 
 begin;
@@ -30,7 +32,8 @@ insert into public.plant_catalog (
   soil_mix,
   propagation,
   common_issues,
-  care_guide
+  care_guide,
+  image_url
 )
 values
   (
@@ -50,7 +53,8 @@ values
     'Daun menguning karena media terlalu basah atau pot tanpa drainase.
 Tepi daun cokelat karena udara kering atau penumpukan garam dari air keran.
 Daun baru kecil dan tidak berlubang karena kurang cahaya tidak langsung.',
-    'Siram saat 2–3 cm bagian atas media mengering. Beri cahaya terang tidak langsung, putar pot sesekali, dan bersihkan daun agar fotosintesis tetap optimal.'
+    'Siram saat 2–3 cm bagian atas media mengering. Beri cahaya terang tidak langsung, putar pot sesekali, dan bersihkan daun agar fotosintesis tetap optimal.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Monstera_deliciosa_DSC02600.jpg/960px-Monstera_deliciosa_DSC02600.jpg'
   ),
   (
     'Lidah Mertua',
@@ -69,7 +73,8 @@ Daun baru kecil dan tidak berlubang karena kurang cahaya tidak langsung.',
     'Pangkal batang lunak dan berbau karena busuk akar akibat terlalu sering disiram.
 Daun keriput dan menggulung karena kekurangan air dalam waktu lama.
 Bercak cokelat pada daun bila terkena sinar matahari langsung terlalu panas.',
-    'Siram jarang dan biarkan media hampir kering total. Tanaman ini lebih toleran kekeringan daripada kelebihan air, jadi jangan menjadwalkan siram berdasarkan rutinitas ketat.'
+    'Siram jarang dan biarkan media hampir kering total. Tanaman ini lebih toleran kekeringan daripada kelebihan air, jadi jangan menjadwalkan siram berdasarkan rutinitas ketat.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Snake_Plant_%28Sansevieria_trifasciata_%27Laurentii%27%29.jpg/960px-Snake_Plant_%28Sansevieria_trifasciata_%27Laurentii%27%29.jpg'
   ),
   (
     'Sirih Gading',
@@ -88,7 +93,8 @@ Bercak cokelat pada daun bila terkena sinar matahari langsung terlalu panas.',
     'Daun menguning dan batang lunak karena media terlalu basah.
 Corak daun memudar bila cahaya terlalu minim.
 Ujung daun cokelat karena udara kering atau pupuk berlebihan.',
-    'Siram saat permukaan media mulai kering. Beri cahaya terang tidak langsung agar corak daun tetap menarik, dan pangkas batang yang terlalu panjang untuk menjaga bentuk.'
+    'Siram saat permukaan media mulai kering. Beri cahaya terang tidak langsung agar corak daun tetap menarik, dan pangkas batang yang terlalu panjang untuk menjaga bentuk.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Money_Plant_%28Epipremnum_aureum%29_4.jpg/960px-Money_Plant_%28Epipremnum_aureum%29_4.jpg'
   ),
   (
     'Calathea',
@@ -107,7 +113,8 @@ Ujung daun cokelat karena udara kering atau pupuk berlebihan.',
     'Tepi daun kering dan menggulung karena kelembapan udara rendah.
 Daun menguning karena media terlalu basah atau air keran mengandung mineral tinggi.
 Bercak cokelat dan tungau kecil di bawah daun bila udara terlalu kering.',
-    'Jaga media lembap seperti spons, bukan basah. Gunakan air yang didiamkan semalaman bila air keran keras, dan letakkan di cahaya terang tidak langsung.'
+    'Jaga media lembap seperti spons, bukan basah. Gunakan air yang didiamkan semalaman bila air keran keras, dan letakkan di cahaya terang tidak langsung.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Calathea_orbifolia_2.jpg/960px-Calathea_orbifolia_2.jpg'
   ),
   (
     'ZZ Plant',
@@ -126,7 +133,8 @@ Bercak cokelat dan tungau kecil di bawah daun bila udara terlalu kering.',
     'Daun menguning dan rimpang membusuk karena penyiraman berlebihan.
 Daun keriput karena media dibiarkan kering terlalu lama.
 Batang memanjang dan rebah karena kurang cahaya.',
-    'Siram setelah media benar-benar kering, terutama di ruangan sejuk. Jangan menyiram hanya karena jadwal, karena kebutuhan air sangat bergantung pada suhu dan media.'
+    'Siram setelah media benar-benar kering, terutama di ruangan sejuk. Jangan menyiram hanya karena jadwal, karena kebutuhan air sangat bergantung pada suhu dan media.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Zamioculcas_zamiifolia_1.jpg/960px-Zamioculcas_zamiifolia_1.jpg'
   ),
   (
     'Aglaonema',
@@ -145,7 +153,8 @@ Batang memanjang dan rebah karena kurang cahaya.',
     'Daun menguning dan busuk pangkal karena media terlalu basah.
 Corak daun memudar karena kurang cahaya.
 Tepi daun cokelat karena udara kering atau pupuk berlebihan.',
-    'Siram saat permukaan media mulai kering. Beri cahaya tidak langsung, hindari sinar matahari langsung, dan jangan menempatkan tanaman di dekat aliran udara dingin.'
+    'Siram saat permukaan media mulai kering. Beri cahaya tidak langsung, hindari sinar matahari langsung, dan jangan menempatkan tanaman di dekat aliran udara dingin.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Aglaonema_commutatum_kz1.jpg/960px-Aglaonema_commutatum_kz1.jpg'
   ),
   (
     'Peace Lily',
@@ -164,7 +173,8 @@ Tepi daun cokelat karena udara kering atau pupuk berlebihan.',
     'Daun menunduk berlebihan karena kekurangan air atau media terlalu kering.
 Daun menguning karena penyiraman berlebihan dan drainase buruk.
 Bunga tidak muncul bila cahaya terlalu minim.',
-    'Siram saat permukaan media mulai kering dan daun terlihat sedikit menunduk. Letakkan di cahaya terang tidak langsung dan jaga kelembapan ruangan.'
+    'Siram saat permukaan media mulai kering dan daun terlihat sedikit menunduk. Letakkan di cahaya terang tidak langsung dan jaga kelembapan ruangan.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Peace_lily_-_2.jpg/960px-Peace_lily_-_2.jpg'
   ),
   (
     'Lidah Buaya',
@@ -183,7 +193,8 @@ Bunga tidak muncul bila cahaya terlalu minim.',
     'Daun lembek dan transparan karena terlalu sering disiram.
 Daun keriput dan pucat karena kurang air atau cahaya.
 Bercak cokelat pada permukaan daun karena sinar matahari terbakar.',
-    'Siram hingga media benar-benar kering, lalu siram cukup sampai air keluar dari lubang pot. Beri cahaya terang dan kurangi frekuensi siram pada musim hujan atau ruangan sejuk.'
+    'Siram hingga media benar-benar kering, lalu siram cukup sampai air keluar dari lubang pot. Beri cahaya terang dan kurangi frekuensi siram pada musim hujan atau ruangan sejuk.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Starr_011104-0040_Aloe_vera.jpg/960px-Starr_011104-0040_Aloe_vera.jpg'
   ),
   (
     'Philodendron',
@@ -202,7 +213,8 @@ Bercak cokelat pada permukaan daun karena sinar matahari terbakar.',
     'Daun menguning dan batang lunak karena media terlalu basah.
 Daun baru kecil karena kurang cahaya atau nutrisi.
 Ujung daun cokelat karena udara kering.',
-    'Siram saat bagian atas media mulai kering. Beri cahaya terang tidak langsung, pangkas sesekali agar rimbun, dan bersihkan daun dari debu.'
+    'Siram saat bagian atas media mulai kering. Beri cahaya terang tidak langsung, pangkas sesekali agar rimbun, dan bersihkan daun dari debu.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Philodendron_hederaceum_kz02.jpg/960px-Philodendron_hederaceum_kz02.jpg'
   ),
   (
     'Anthurium',
@@ -221,7 +233,8 @@ Ujung daun cokelat karena udara kering.',
     'Daun menguning dan akar membusuk karena media terlalu basah.
 Bunga tidak muncul atau kecil karena kurang cahaya.
 Tepi daun cokelat karena udara kering atau air berkualitas rendah.',
-    'Siram saat media hampir kering tetapi jangan sampai kering total. Beri cahaya terang tidak langsung dan jaga kelembapan ruangan, terutama saat bunga sedang mekar.'
+    'Siram saat media hampir kering tetapi jangan sampai kering total. Beri cahaya terang tidak langsung dan jaga kelembapan ruangan, terutama saat bunga sedang mekar.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/AnthuriumAndraenum.jpg/960px-AnthuriumAndraenum.jpg'
   ),
   (
     'Pilea',
@@ -240,7 +253,8 @@ Tepi daun cokelat karena udara kering atau air berkualitas rendah.',
     'Daun rontok mendadak karena media terlalu kering atau perubahan suhu.
 Batang memanjang dan jarang karena kurang cahaya.
 Daun menguning karena penyiraman berlebihan.',
-    'Siram saat permukaan media mulai kering. Putar pot secara berkala agar pertumbuhan merata dan pangkas ujung batang untuk menjaga bentuk kompak.'
+    'Siram saat permukaan media mulai kering. Putar pot secara berkala agar pertumbuhan merata dan pangkas ujung batang untuk menjaga bentuk kompak.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/PileaCadierei.jpg/960px-PileaCadierei.jpg'
   ),
   (
     'Spider Plant',
@@ -259,7 +273,8 @@ Daun menguning karena penyiraman berlebihan.',
     'Ujung daun cokelat karena air keran mengandung fluoride atau udara kering.
 Daun pucat karena terlalu banyak cahaya langsung.
 Akar memenuhi pot dan tanaman berhenti tumbuh.',
-    'Siram saat media mulai kering dan gunakan air yang didiamkan bila perlu. Beri cahaya sedang hingga terang tidak langsung dan repot setiap satu hingga dua tahun.'
+    'Siram saat media mulai kering dan gunakan air yang didiamkan bila perlu. Beri cahaya sedang hingga terang tidak langsung dan repot setiap satu hingga dua tahun.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Malamadre_%28Chlorophytum_comosum%29.jpg/960px-Malamadre_%28Chlorophytum_comosum%29.jpg'
   ),
   (
     'Karet Kebo',
@@ -278,7 +293,8 @@ Akar memenuhi pot dan tanaman berhenti tumbuh.',
     'Daun rontok karena perubahan lokasi atau suhu drastis.
 Daun menguning karena media terlalu basah.
 Bercak cokelat karena sinar matahari langsung atau udara terlalu kering.',
-    'Siram saat bagian atas media mengering dan bersihkan daun agar tetap mengilap. Jangan sering memindahkan tanaman karena ficus mudah stres.'
+    'Siram saat bagian atas media mengering dan bersihkan daun agar tetap mengilap. Jangan sering memindahkan tanaman karena ficus mudah stres.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Ficus_elastica_leaves_02.JPG/960px-Ficus_elastica_leaves_02.JPG'
   ),
   (
     'Kuping Gajah',
@@ -297,7 +313,8 @@ Bercak cokelat karena sinar matahari langsung atau udara terlalu kering.',
     'Daun menguning dan umbi membusuk karena media terlalu basah.
 Tepi daun kering karena kelembapan udara rendah.
 Daun rontok saat tanaman masuk masa dormansi.',
-    'Jaga media lembap tetapi tidak tergenang dan beri kelembapan udara yang cukup. Saat daun menurun di musim kering, kurangi air dan tunggu tunas baru muncul.'
+    'Jaga media lembap tetapi tidak tergenang dan beri kelembapan udara yang cukup. Saat daun menurun di musim kering, kurangi air dan tunggu tunas baru muncul.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Alocasia_x_amazonica_a1.jpg/960px-Alocasia_x_amazonica_a1.jpg'
   ),
   (
     'Kaktus Natal',
@@ -316,7 +333,8 @@ Daun rontok saat tanaman masuk masa dormansi.',
     'Ruas batang keriput karena kurang air.
 Kuncup bunga rontok karena perubahan suhu atau penyiraman tidak teratur.
 Pangkal batang membusuk karena media terlalu basah.',
-    'Siram saat bagian atas media mulai kering dan kurangi air setelah bunga selesai. Beri cahaya terang tidak langsung dan hindari memutar pot saat kuncup bunga sedang terbentuk.'
+    'Siram saat bagian atas media mulai kering dan kurangi air setelah bunga selesai. Beri cahaya terang tidak langsung dan hindari memutar pot saat kuncup bunga sedang terbentuk.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Cactus_de_no%C3%ABl_rev.jpg/960px-Cactus_de_no%C3%ABl_rev.jpg'
   ),
   (
     'Haworthia',
@@ -335,7 +353,8 @@ Pangkal batang membusuk karena media terlalu basah.',
     'Daun memanjang dan pucat karena kurang cahaya.
 Daun lembek karena terlalu sering disiram.
 Ujung daun cokelat karena sinar matahari terlalu panas.',
-    'Siram setelah media kering dan hindari menyiram ke tengah roset. Beri cahaya terang tidak langsung atau sinar pagi yang lembut.'
+    'Siram setelah media kering dan hindari menyiram ke tengah roset. Beri cahaya terang tidak langsung atau sinar pagi yang lembut.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Haworthia_fasciata_variabilis.jpg/960px-Haworthia_fasciata_variabilis.jpg'
   ),
   (
     'Echeveria',
@@ -354,7 +373,8 @@ Ujung daun cokelat karena sinar matahari terlalu panas.',
     'Roset memanjang karena kurang cahaya.
 Daun bawah lembek dan transparan karena terlalu banyak air.
 Daun terbakar bila terkena sinar matahari tengah hari secara langsung.',
-    'Siram hanya setelah media benar-benar kering, lalu biarkan air mengalir keluar. Beri cahaya terang, tetapi lindungi dari sinar matahari terik pada siang hari.'
+    'Siram hanya setelah media benar-benar kering, lalu biarkan air mengalir keluar. Beri cahaya terang, tetapi lindungi dari sinar matahari terik pada siang hari.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Echeveria_elegans_-_1.png/960px-Echeveria_elegans_-_1.png'
   ),
   (
     'Peperomia',
@@ -373,7 +393,8 @@ Daun terbakar bila terkena sinar matahari tengah hari secara langsung.',
     'Daun lembek dan rontok karena media terlalu basah.
 Daun keriput karena kekurangan air.
 Batang memanjang karena kurang cahaya.',
-    'Siram saat media hampir kering dan hindari genangan di dasar pot. Beri cahaya terang tidak langsung dan jangan menempatkan di dekat AC yang menyemburkan udara dingin.'
+    'Siram saat media hampir kering dan hindari genangan di dasar pot. Beri cahaya terang tidak langsung dan jangan menempatkan di dekat AC yang menyemburkan udara dingin.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Peperomia_obtusifolia_3-OB9.jpg/960px-Peperomia_obtusifolia_3-OB9.jpg'
   ),
   (
     'Maranta',
@@ -392,7 +413,8 @@ Batang memanjang karena kurang cahaya.',
     'Tepi daun kering karena kelembapan rendah.
 Daun menggulung dan pucat karena cahaya terlalu terang.
 Bercak cokelat karena air keran keras atau media terlalu basah.',
-    'Jaga media lembap seperti spons dan beri kelembapan udara yang cukup. Gunakan cahaya sedang dan air yang lebih lunak untuk mencegah tepi daun kering.'
+    'Jaga media lembap seperti spons dan beri kelembapan udara yang cukup. Gunakan cahaya sedang dan air yang lebih lunak untuk mencegah tepi daun kering.',
+    'https://upload.wikimedia.org/wikipedia/commons/4/4a/Maranta_leuconeura3.jpg'
   ),
   (
     'Fittonia',
@@ -411,7 +433,8 @@ Bercak cokelat karena air keran keras atau media terlalu basah.',
     'Daun layu mendadak karena media terlalu kering.
 Daun menguning karena media terlalu basah dan drainase buruk.
 Urat daun memudar karena kurang cahaya.',
-    'Jaga media tetap lembap dan jangan biarkan kering total. Beri cahaya sedang hingga terang tidak langsung dan kelembapan ruangan yang cukup.'
+    'Jaga media tetap lembap dan jangan biarkan kering total. Beri cahaya sedang hingga terang tidak langsung dan kelembapan ruangan yang cukup.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Colpfl25.jpg/960px-Colpfl25.jpg'
   ),
   (
     'Aspidistra',
@@ -430,7 +453,8 @@ Urat daun memudar karena kurang cahaya.',
     'Daun menguning karena media terlalu basah.
 Ujung daun cokelat karena udara kering atau air keran keras.
 Daun pucat karena cahaya terlalu terang.',
-    'Siram saat bagian atas media mengering dan hindari penyiraman berlebihan. Tanaman ini toleran cahaya rendah, tetapi pertumbuhan lebih baik di cahaya tidak langsung yang lembut.'
+    'Siram saat bagian atas media mengering dan hindari penyiraman berlebihan. Tanaman ini toleran cahaya rendah, tetapi pertumbuhan lebih baik di cahaya tidak langsung yang lembut.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Aspidistra_elatior1.jpg/960px-Aspidistra_elatior1.jpg'
   ),
   (
     'Kaktus Bintang',
@@ -449,7 +473,8 @@ Daun pucat karena cahaya terlalu terang.',
     'Batang lembek dan berubah warna karena busuk akar.
 Permukaan mengkerut karena kekurangan air berkepanjangan.
 Bercak kuning karena sinar matahari terlalu terik.',
-    'Siram setelah media benar-benar kering dan kurangi hampir tanpa air pada musim dingin. Beri cahaya terang dengan sirkulasi udara baik.'
+    'Siram setelah media benar-benar kering dan kurangi hampir tanpa air pada musim dingin. Beri cahaya terang dengan sirkulasi udara baik.',
+    'https://upload.wikimedia.org/wikipedia/commons/3/37/Astrophytum_asterias1.jpg'
   ),
   (
     'Phalaenopsis',
@@ -468,7 +493,8 @@ Bercak kuning karena sinar matahari terlalu terik.',
     'Akar membusuk dan daun menguning karena media terlalu basah.
 Kuncup bunga rontok karena perubahan suhu atau angin.
 Daun keriput karena akar kering atau media sudah lapuk.',
-    'Rendam media sebentar lalu biarkan hampir kering sebelum disiram lagi. Beri cahaya terang tidak langsung dan pastikan pot memiliki lubang udara.'
+    'Rendam media sebentar lalu biarkan hampir kering sebelum disiram lagi. Beri cahaya terang tidak langsung dan pastikan pot memiliki lubang udara.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Phalaenopsis_amabilis_Orchi_198.jpg/960px-Phalaenopsis_amabilis_Orchi_198.jpg'
   ),
   (
     'Kalanchoe',
@@ -487,7 +513,8 @@ Daun keriput karena akar kering atau media sudah lapuk.',
     'Batang memanjang dan bunga sedikit karena kurang cahaya.
 Daun lembek dan busuk karena terlalu sering disiram.
 Kuncup bunga rontok karena perubahan suhu mendadak.',
-    'Siram setelah media kering dan beri cahaya terang agar rajin berbunga. Pangkas bunga yang layu dan kurangi air pada musim dingin.'
+    'Siram setelah media kering dan beri cahaya terang agar rajin berbunga. Pangkas bunga yang layu dan kurangi air pada musim dingin.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Kalanchoe_blossfeldiana_3.jpg/960px-Kalanchoe_blossfeldiana_3.jpg'
   ),
   (
     'Hoya',
@@ -506,7 +533,8 @@ Kuncup bunga rontok karena perubahan suhu mendadak.',
     'Daun menguning dan akar membusuk karena media terlalu basah.
 Tanaman tidak berbunga karena kurang cahaya.
 Kuncup bunga rontok karena perubahan lokasi saat kuncup muncul.',
-    'Siram saat media hampir kering dan beri cahaya terang tidak langsung. Jangan memindahkan tanaman saat kuncup bunga sedang terbentuk.'
+    'Siram saat media hampir kering dan beri cahaya terang tidak langsung. Jangan memindahkan tanaman saat kuncup bunga sedang terbentuk.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/NKN-2007-06-13_114250_Hoya_Carnosa_%28Yvan_Leduc_author_for_Wikipedia%29.jpg/960px-NKN-2007-06-13_114250_Hoya_Carnosa_%28Yvan_Leduc_author_for_Wikipedia%29.jpg'
   ),
   (
     'Tradescantia',
@@ -525,7 +553,8 @@ Kuncup bunga rontok karena perubahan lokasi saat kuncup muncul.',
     'Batang memanjang dan jarang karena kurang cahaya.
 Daun menguning dan lembek karena media terlalu basah.
 Ujung daun kering karena udara kering.',
-    'Siram saat permukaan media mulai kering dan pangkas batang agar tetap rimbun. Beri cahaya terang tidak langsung untuk menjaga warna daun.'
+    'Siram saat permukaan media mulai kering dan pangkas batang agar tetap rimbun. Beri cahaya terang tidak langsung untuk menjaga warna daun.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Tradescantia_zebrina_02.jpg/960px-Tradescantia_zebrina_02.jpg'
   ),
   (
     'Ficus Lyrata',
@@ -544,7 +573,8 @@ Ujung daun kering karena udara kering.',
     'Daun rontok karena perubahan lokasi atau suhu drastis.
 Bercak cokelat pada daun karena terlalu banyak air atau sinar terik.
 Daun pucat dan pertumbuhan lambat karena kurang cahaya.',
-    'Siram saat bagian atas media mengering dan jangan sering memindahkan tanaman. Bersihkan daun secara berkala dan hindari aliran udara dingin dari AC.'
+    'Siram saat bagian atas media mengering dan jangan sering memindahkan tanaman. Bersihkan daun secara berkala dan hindari aliran udara dingin dari AC.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Fiddle_leaf_fig_2.jpg/960px-Fiddle_leaf_fig_2.jpg'
   ),
   (
     'Dracaena',
@@ -563,7 +593,8 @@ Daun pucat dan pertumbuhan lambat karena kurang cahaya.',
     'Ujung daun cokelat karena air keran mengandung fluoride atau udara kering.
 Daun menguning karena media terlalu basah.
 Batang lunak karena busuk akar.',
-    'Siram saat bagian atas media mengering dan gunakan air yang didiamkan bila perlu. Beri cahaya tidak langsung dan hindari penyiraman berlebihan.'
+    'Siram saat bagian atas media mengering dan gunakan air yang didiamkan bila perlu. Beri cahaya tidak langsung dan hindari penyiraman berlebihan.',
+    'https://upload.wikimedia.org/wikipedia/commons/f/f9/Dracaena_marginata_IndoorPlant_0605k.jpg'
   ),
   (
     'Jade Plant',
@@ -582,7 +613,8 @@ Batang lunak karena busuk akar.',
     'Daun lembek dan rontok karena terlalu sering disiram.
 Daun keriput karena media kering terlalu lama.
 Batang memanjang karena kurang cahaya.',
-    'Siram setelah media benar-benar kering dan kurangi air pada musim hujan. Beri cahaya terang dan pangkas sesekali untuk menjaga bentuk pohon.'
+    'Siram setelah media benar-benar kering dan kurangi air pada musim hujan. Beri cahaya terang dan pangkas sesekali untuk menjaga bentuk pohon.',
+    'https://upload.wikimedia.org/wikipedia/commons/5/5a/Crassula_ovata_700.jpg'
   ),
   (
     'Syngonium',
@@ -601,7 +633,8 @@ Batang memanjang karena kurang cahaya.',
     'Daun menguning karena media terlalu basah.
 Daun pucat dan pertumbuhan lambat karena kurang cahaya.
 Ujung daun cokelat karena udara kering.',
-    'Siram saat permukaan media mulai kering dan beri cahaya terang tidak langsung. Pangkas atau arahkan sulur agar tanaman tetap rapi.'
+    'Siram saat permukaan media mulai kering dan beri cahaya terang tidak langsung. Pangkas atau arahkan sulur agar tanaman tetap rapi.',
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Syngonium_podophyllum_%28_Arrowhead_plant%29.jpg/960px-Syngonium_podophyllum_%28_Arrowhead_plant%29.jpg'
   )
 on conflict (common_name) do update set
   scientific_name = excluded.scientific_name,
@@ -617,6 +650,7 @@ on conflict (common_name) do update set
   soil_mix = excluded.soil_mix,
   propagation = excluded.propagation,
   common_issues = excluded.common_issues,
-  care_guide = excluded.care_guide;
+  care_guide = excluded.care_guide,
+  image_url = excluded.image_url;
 
 commit;
