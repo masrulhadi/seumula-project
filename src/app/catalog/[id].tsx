@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { CatalogArtwork } from "@/components/catalog/CatalogArtwork";
+import { CatalogCard } from "@/components/catalog/CatalogCard";
 import {
   Button,
   Card,
@@ -17,7 +18,7 @@ import {
   type IconName,
 } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
-import { getCatalogItem } from "@/services/catalog";
+import { getCatalogItem, listCatalog } from "@/services/catalog";
 import type { PlantCatalog } from "@/types/database";
 
 type CareStat = {
@@ -86,6 +87,7 @@ export default function CatalogDetailScreen() {
   const catalogId = typeof params.id === "string" ? params.id : undefined;
 
   const [item, setItem] = useState<PlantCatalog | null>(null);
+  const [related, setRelated] = useState<PlantCatalog[]>([]);
   const [isLoading, setIsLoading] = useState(Boolean(catalogId));
   const [error, setError] = useState<string | null>(
     catalogId ? null : "Tanaman katalog tidak ditemukan.",
@@ -120,6 +122,43 @@ export default function CatalogDetailScreen() {
       active = false;
     };
   }, [catalogId, reloadKey]);
+
+  useEffect(() => {
+    if (!item) {
+      return;
+    }
+
+    let active = true;
+
+    listCatalog()
+      .then((all) => {
+        if (!active) {
+          return;
+        }
+
+        const pool = all.filter((plant) => plant.id !== item.id);
+        const sameFamily = item.family
+          ? pool.filter((plant) => plant.family === item.family)
+          : [];
+        const sameFamilyIds = new Set(sameFamily.map((plant) => plant.id));
+        const sameLight = pool.filter(
+          (plant) =>
+            plant.light_requirement === item.light_requirement &&
+            !sameFamilyIds.has(plant.id),
+        );
+
+        setRelated([...sameFamily, ...sameLight].slice(0, 6));
+      })
+      .catch(() => {
+        if (active) {
+          setRelated([]);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [item]);
 
   function retry() {
     setIsLoading(true);
@@ -294,20 +333,47 @@ export default function CatalogDetailScreen() {
             </Card>
           ) : null}
 
-          <Card tone="muted">
-            <View style={styles.noteRow}>
-              <Ionicons
-                name="information-circle-outline"
-                size={18}
-                color={colors.textMuted}
-              />
-              <Text style={styles.noteText}>
-                Panduan ini bersifat umum, bukan diagnosis. Status hewan
-                peliharaan mengikuti daftar ASPCA; tetap awasi hewan dan
-                konsultasikan ke dokter hewan bila ragu.
-              </Text>
-            </View>
+          <Card style={styles.card}>
+            <SectionHeader
+              icon={item.pet_safe ? "paw-outline" : "warning-outline"}
+              title="Keamanan hewan peliharaan"
+            />
+            <Text style={styles.paragraph}>
+              {item.pet_safe
+                ? "Terdaftar non-toksin untuk kucing dan anjing menurut ASPCA. Tetap batasi agar tidak dimakan dalam jumlah banyak."
+                : "Termasuk tanaman yang perlu dijauhkan dari kucing dan anjing. Bila hewan terlanjur mengunyah, hubungi dokter hewan."}
+            </Text>
+            <Text style={styles.sourceText}>
+              Panduan bersifat umum, bukan diagnosis. Sumber: ASPCA Toxic and
+              Non-Toxic Plants.
+            </Text>
           </Card>
+
+          {related.length > 0 ? (
+            <View style={styles.related}>
+              <View style={styles.relatedHeader}>
+                <Text style={styles.relatedTitle}>Tanaman serupa</Text>
+                <Text style={styles.relatedSubtitle}>
+                  Famili atau kebutuhan cahaya yang mirip
+                </Text>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.relatedContent}
+              >
+                {related.map((plant) => (
+                  <View key={plant.id} style={styles.relatedItem}>
+                    <CatalogCard
+                      item={plant}
+                      onPress={() => router.push(`/catalog/${plant.id}`)}
+                      style={styles.relatedCard}
+                    />
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
 
           <Button
             title="Tambahkan ke Kebun Saya"
@@ -468,15 +534,35 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: colors.text,
   },
-  noteRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.sm,
+  sourceText: {
+    fontSize: 11,
+    lineHeight: 16,
+    color: colors.textSubtle,
   },
-  noteText: {
-    flex: 1,
+  related: {
+    gap: spacing.md,
+  },
+  relatedHeader: {
+    gap: 2,
+  },
+  relatedTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  relatedSubtitle: {
     fontSize: 12,
-    lineHeight: 18,
     color: colors.textMuted,
+  },
+  relatedContent: {
+    gap: spacing.md,
+    paddingRight: spacing.xl,
+  },
+  relatedItem: {
+    width: 164,
+  },
+  relatedCard: {
+    flexBasis: "auto",
+    width: "100%",
   },
 });
