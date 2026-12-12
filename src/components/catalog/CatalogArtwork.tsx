@@ -112,13 +112,17 @@ export function CatalogArtwork({
     <View
       pointerEvents="none"
       accessible={false}
-      style={[styles.container, { backgroundColor: palette.background }, style]}
+      style={[
+        styles.container,
+        { backgroundColor: source ? colors.surface : palette.background },
+        style,
+      ]}
     >
       {source ? (
         <Image
           source={source}
           style={styles.image}
-          contentFit="cover"
+          contentFit="contain"
           transition={200}
           onError={localImage ? undefined : () => setRemoteFailed(true)}
         />
