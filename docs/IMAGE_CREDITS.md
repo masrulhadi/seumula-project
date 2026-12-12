@@ -1,9 +1,10 @@
 # Kredit Foto Katalog
 
-Semua foto pada kartu Ensiklopedia berasal dari Wikimedia Commons dan
-dimuat langsung dari `upload.wikimedia.org` sebagai thumbnail 960 px.
-Foto dipilih agar sesuai dengan nama ilmiah tiap tanaman pada
-`supabase/seed.sql`.
+Semua foto pada kartu Ensiklopedia berasal dari Wikimedia Commons. Berkas
+aslinya diunduh dari `upload.wikimedia.org` (thumbnail 960 px) dan disimpan
+di `assets/catalog/`, lalu dibundel bersama aplikasi agar foto tetap tampil
+tanpa bergantung pada koneksi ke Wikimedia. URL sumber juga tetap disimpan
+pada kolom `image_url` di `supabase/seed.sql`.
 
 Lisensi CC BY dan CC BY-SA mewajibkan atribusi kepada pemotret. Untuk
 penggunaan ulang atau modifikasi (misalnya crop), sertakan kembali kredit
@@ -44,5 +45,5 @@ pada halaman sumber).
 | Syngonium | Syngonium podophyllum ( Arrowhead plant).jpg | Stephanie cheks | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASyngonium_podophyllum_(_Arrowhead_plant).jpg) |
 
 Dokumen ini dibuat otomatis dari metadata Wikimedia Commons. Jika foto
-diganti, perbarui juga baris terkait di sini dan URL `image_url` pada
-`supabase/seed.sql`.
+diganti, ganti berkas di `assets/catalog/` dan perbarui baris terkait di
+sini serta URL `image_url` pada `supabase/seed.sql`.

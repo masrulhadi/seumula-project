@@ -11,6 +11,7 @@ import {
 
 import { radius } from "@/components/ui";
 import { artworkIcon, artworkVariant, categoryMeta } from "@/lib/catalog";
+import { catalogImage } from "@/lib/catalogImages";
 import type { PlantCatalog } from "@/types/database";
 
 type CatalogArtworkProps = {
@@ -30,11 +31,13 @@ export function CatalogArtwork({
 }: CatalogArtworkProps) {
   const meta = categoryMeta(item.category);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const localPhoto = catalogImage(item.common_name);
+  const photoSource = localPhoto ?? (item.image_url ? { uri: item.image_url } : null);
 
-  if (item.image_url && !photoFailed) {
+  if (photoSource && !photoFailed) {
     return (
       <Image
-        source={{ uri: item.image_url }}
+        source={photoSource}
         style={[styles.base, style as StyleProp<ImageStyle>]}
         contentFit="cover"
         transition={200}
