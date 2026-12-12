@@ -24,15 +24,44 @@ create table if not exists public.plant_catalog (
   id                         uuid primary key default gen_random_uuid(),
   common_name                text not null,
   scientific_name            text,
+  family                     text,
+  origin                     text,
+  category                   text constraint plant_catalog_category_check
+                               check (category in ('daun', 'sukulen', 'kaktus', 'bunga', 'merambat', 'pohon')),
+  description                text,
   light_requirement          text check (light_requirement in ('rendah', 'sedang', 'terang')),
   water_frequency_days       int  not null default 7  check (water_frequency_days > 0),
   fertilizer_frequency_days  int  not null default 30 check (fertilizer_frequency_days > 0),
   humidity_level             text check (humidity_level in ('rendah', 'sedang', 'tinggi')),
   pet_safe                   boolean not null default false,
+  soil_mix                   text,
+  propagation                text,
+  common_issues              text,
   care_guide                 text,
   image_url                  text,
   created_at                 timestamptz not null default now()
 );
+
+-- Kolom ensiklopedia untuk database yang sudah dibuat sebelum v2.1.
+-- Aman dijalankan berulang: setiap kolom hanya ditambahkan bila belum ada.
+alter table public.plant_catalog add column if not exists family        text;
+alter table public.plant_catalog add column if not exists origin        text;
+alter table public.plant_catalog add column if not exists category      text;
+alter table public.plant_catalog add column if not exists description   text;
+alter table public.plant_catalog add column if not exists soil_mix      text;
+alter table public.plant_catalog add column if not exists propagation   text;
+alter table public.plant_catalog add column if not exists common_issues text;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'plant_catalog_category_check'
+  ) then
+    alter table public.plant_catalog
+      add constraint plant_catalog_category_check
+      check (category in ('daun', 'sukulen', 'kaktus', 'bunga', 'merambat', 'pohon'));
+  end if;
+end $$;
 
 -- 1.3 user_plants: tanaman di "Kebun Saya".
 create table if not exists public.user_plants (
@@ -116,6 +145,8 @@ create index if not exists idx_posts_created         on public.community_posts (
 create index if not exists idx_comments_post_time    on public.post_comments (post_id, created_at);
 create unique index if not exists plant_catalog_common_name_key
   on public.plant_catalog (common_name);
+create index if not exists idx_plant_catalog_category
+  on public.plant_catalog (category);
 
 -- ---------------------------------------------------------------------
 -- 2. PROFIL OTOMATIS SAAT REGISTRASI
