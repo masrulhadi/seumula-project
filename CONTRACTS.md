@@ -85,8 +85,8 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 | `<PlantCard plant onPress />` di `components/plant/` | 1 | 1, 5 (profil publik) |
 | `<PlantJournal plantId />` di `components/journal/` | 4 | 1 (disematkan di `/plant/[id]`) |
 | `signOut()` di `stores/auth.ts` | 1 | 5 (tombol di profil) |
-| `getMyRole()` / `<AdminGuard />` di `lib/guard.ts` | 1 | 5 (panel admin) |
-| `pushNotification(input)` di `services/notifications.ts` | 3 | 2 (like/komentar), 4 (reminder), 5 (moderasi) |
+| `getMyRole()` / `<AdminGuard />` di `lib/guard.tsx` | 1 | 5 (panel admin) |
+| `is_admin()` / `is_moderator()` (SQL) di `supabase/schema.sql` | 1 | RLS semua modul, panel admin |
 | `<ContentBadge type />` di `components/ui/` | 1 | 2, 3, 5 (bedakan Posting/Cerita/Pertanyaan/Ensiklopedia) |
 
 ## 5. Nilai tetap (harus sama dengan `schema.sql`)
@@ -94,7 +94,7 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 | --- | --- |
 | `location_type` | `terang`, `teduh` |
 | `username` | 3–20 karakter, `^[a-z0-9_]+$` (selalu huruf kecil) |
-| `task_type` | `water`, `fertilize`, `prune`, `repot`, `mist`, `other` |
+| `task_type` | `water`, `fertilize`, `mist`, `repot` (Modul 4 menambah `prune`, `other`) |
 | `action_type` (log) | `water`, `fertilize`, `prune`, `repot`, `mist`, `other`, `progress_photo`, `note` |
 | `label` (posting lama) | `pamer`, `tanya`, `tips` — digantikan `category_id` |
 | `light_requirement` | `rendah`, `sedang`, `terang` |
@@ -104,9 +104,10 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 | `questions.status` | `belum_dijawab`, `sedang_didiskusikan`, `terjawab`, `ditutup` |
 | `user_plants.condition_status` | `sehat`, `butuh_perhatian`, `sedang_dirawat`, `tidak_dimiliki` |
 | `profiles.role` | `user`, `moderator`, `admin` |
-| `notifications.type` | `like`, `comment`, `answer`, `story_interaction`, `care_reminder`, `system` |
-| `reports.target_type` | `post`, `story`, `question`, `comment`, `answer`, `user` |
-| `reports.status` | `baru`, `ditinjau`, `ditindak`, `ditolak` |
+| `notifications.type` | `post_like`, `comment`, `answer`, `story_interaction`, `care_reminder`, `system` |
+| `notifications.reference_type` | `post`, `story`, `question`, `answer`, `care_schedule` |
+| `reports.target_type` | `post`, `comment`, `story`, `question`, `answer`, `profile` |
+| `reports.status` | `open`, `reviewed`, `resolved`, `dismissed` |
 
 ## 6. Aturan kode
 - **Klien Supabase:** hanya dari `src/lib/supabase.ts`. Komponen tidak memanggil Supabase; semua lewat `services/`.
@@ -115,7 +116,7 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 - **Unggah foto:** `uploadImage` menyimpan ke `<user_id>/<timestamp>.jpg` di bucket (`plant-photos`, `avatars`, atau `story-photos`) dan mengembalikan URL publik. Kualitas gambar diatur lewat opsi `quality` pada `expo-image-picker`. Batas ukuran & tipe divalidasi di service.
 - **Otorisasi:** ditegakkan RLS, **bukan** hanya menyembunyikan tombol. Panel admin memakai `AdminGuard` di layout, plus RLS `is_admin()`.
 - **Penamaan:** komponen `PascalCase.tsx`, service dan store `camelCase.ts`, identifier Inggris, teks UI Indonesia.
-- **Notifikasi:** notifikasi lokal dibungkus dengan `Platform.OS !== 'web'`; notifikasi in-app jalan di semua platform.
+- **Notifikasi:** notifikasi lokal dibungkus dengan `Platform.OS !== 'web'`; notifikasi in-app jalan di semua platform dan barisnya dibuat oleh trigger database (klien tidak punya izin insert).
 - **Env:** `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` di `.env.local` (tidak di-commit), nama variabel saja di `.env.example`. Setup memakai `npm run setup` agar jalan di Windows juga.
 - **Lintas OS:** tim memakai Windows dan Linux/macOS. Jangan menambah perintah shell khusus OS (`cp`, `rm`, `export`, `chmod`) ke `package.json`; buat Node script di `scripts/`. Line ending LF diatur `.gitattributes`, jangan normalisasi manual. Path di kode selalu memakai `/` atau alias `@/…`.
 - **CI:** `lint` + `typecheck` + `build-web` di Ubuntu dan `windows-checks` (lint + typecheck) di Windows. Semua wajib hijau sebelum merge.
@@ -123,11 +124,11 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 
 ## 7. Status fondasi
 
-Fondasi Hari 1 **sudah terpasang** dan berjalan: `schema.sql` 8 tabel awal,
-`src/lib/supabase.ts`, `src/lib/upload.ts`, `src/types/database.ts`, komponen UI
-dasar (Button, Input, Card, Avatar, EmptyState, LoadingView, ErrorView,
-FloatingTabBar), lima tab, auth store, `services/auth.ts`,
-`services/plants.ts`, dan `.env.example`.
+Fondasi Hari 1 **sudah terpasang** dan berjalan: `schema.sql` 14 tabel
+(8 tabel awal + 6 tabel Modul 0), `src/lib/supabase.ts`, `src/lib/upload.ts`,
+`src/types/database.ts`, komponen UI dasar (Button, Input, Card, Avatar,
+EmptyState, LoadingView, ErrorView, FloatingTabBar), lima tab, auth store,
+`services/auth.ts`, `services/plants.ts`, dan `.env.example`.
 
 Penambahan skema untuk MVP (banyak tabel baru, lihat `PLAN.md` modul 1) wajib
 tetap **idempoten** dan tidak menghapus data yang sudah ada.
