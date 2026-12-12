@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
   capsule: {
     width: "100%",
     maxWidth: maxContentWidth,
+    alignSelf: "center",
     height: FLOATING_TAB_BAR_HEIGHT,
     borderRadius: 999,
     backgroundColor: colors.surface,
