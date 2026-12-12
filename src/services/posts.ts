@@ -60,7 +60,7 @@ const POST_SELECT = `
   best_comment_id,
   created_at,
   author:profiles!community_posts_user_id_fkey(username, avatar_url),
-  comments:post_comments(count),
+  comments:post_comments!post_comments_post_id_fkey(count),
   likes:post_likes(count),
   plant:user_plants!community_posts_user_plant_id_fkey(id, nickname, photo_url)
 `;

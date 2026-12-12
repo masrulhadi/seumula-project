@@ -195,7 +195,7 @@ andalkan kode.
 | Area | Rute | Isi |
 | --- | --- | --- |
 | Masuk | `/login`, `/register`, `/forgot-password`, `/reset-password` | Login email-password, registrasi dengan username, reset password |
-| Beranda | `/` | Tugas Hari Ini: terlambat, hari ini, mendatang; tandai selesai (linimasa menyusul) |
+| Beranda | `/` | Dashboard: sapaan, statistik tanaman/jadwal, filter tugas + tandai selesai, koleksi, referensi perawatan, dan posting komunitas terbaru |
 | Komunitas | `/community`, `/post/new`, `/post/[id]`, `/post/[id]/edit` | Feed dengan filter label dan pagination, buat/ubah posting, detail + komentar + suka + jawaban terbaik + hapus (milik sendiri) |
 | Kebun | `/garden`, `/plant/new`, `/plant/[id]`, `/plant/[id]/edit` | Daftar tanaman, tambah (opsional dari katalog), detail + jadwal + jurnal, ubah, hapus |
 | Ensiklopedia | `/encyclopedia`, `/catalog/[id]` | Cari katalog, detail perawatan, tambah ke kebun |
@@ -410,6 +410,9 @@ CI saat ini menjalankan `lint`, `typecheck`, dan `windows-checks`. Build web
 belum jadi job CI, jadi jalankan `npm run verify` sendiri sebelum PR.
 
 ## 5. Script dan struktur repo
+
+Detail dashboard Beranda, sumber data, dan pemeriksaan tampilannya ada di
+[`docs/features/home-dashboard.md`](./docs/features/home-dashboard.md).
 
 ### Script
 
