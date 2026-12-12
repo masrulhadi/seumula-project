@@ -64,6 +64,8 @@ tetap memakai navigator yang sama.
 - `npm run check` dan `npm run build:web` lulus setelah sinkronisasi `main`.
 - Browser Chromium: akun demo live, shortcut profil, dan lebar 320/390/768/1440 px
   lulus tanpa overflow horizontal atau error runtime.
+- Kueri feed menyebut FK `post_comments_post_id_fkey` agar hitungan komentar
+  tidak ambigu dengan relasi jawaban terbaik; kueri diverifikasi pada data live.
 - Data fixture: penyelesaian tugas menulis satu pembaruan dan satu log;
   statistik serta jadwal berubah. Kegagalan aksi menampilkan error, sedangkan
   kegagalan refresh setelah aksi berhasil mempertahankan jadwal yang diperbarui.
