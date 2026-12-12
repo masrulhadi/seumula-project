@@ -1,15 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import {
   Avatar,
   Button,
   Card,
   ErrorView,
-  Input,
   LoadingView,
   Screen,
   useFloatingTabBarSpace,
@@ -19,11 +17,19 @@ import {
 } from "@/components/ui";
 import { confirmAction } from "@/lib/confirm";
 import { errorMessage } from "@/lib/errors";
-import { isRemoteImage, uploadImage } from "@/lib/upload";
-import { normalizeUsername, usernameError } from "@/lib/username";
-import { getMyProfile, updateProfile } from "@/services/profiles";
+import { getMyProfile } from "@/services/profiles";
 import { useAuthStore } from "@/stores/auth";
 import type { Profile } from "@/types/database";
+
+function roleLabel(role: string): string | null {
+  if (role === "admin") {
+    return "Admin";
+  }
+  if (role === "moderator") {
+    return "Moderator";
+  }
+  return null;
+}
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -35,14 +41,11 @@ export default function ProfileScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-
-  const [username, setUsername] = useState("");
-  const [avatarUri, setAvatarUri] = useState<string | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const email = session?.user.email ?? "";
+  const displayName = profile?.display_name?.trim() || profile?.username || "";
+  const staffLabel = profile ? roleLabel(profile.role) : null;
 
   useEffect(() => {
     let active = true;
@@ -51,8 +54,6 @@ export default function ProfileScreen() {
       .then((data) => {
         if (active) {
           setProfile(data);
-          setUsername(data.username);
-          setAvatarUri(data.avatar_url);
         }
       })
       .catch((loadError: unknown) => {
@@ -75,73 +76,6 @@ export default function ProfileScreen() {
     setIsLoading(true);
     setError(null);
     setReloadKey((key) => key + 1);
-  }
-
-  async function pickAvatar() {
-    setSavedMessage(null);
-    setError(null);
-
-    try {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-      if (!permission.granted) {
-        setError("Izin akses galeri diperlukan untuk memilih avatar.");
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.7,
-      });
-
-      if (!result.canceled) {
-        const asset = result.assets[0];
-        if (asset?.uri) {
-          setAvatarUri(asset.uri);
-        }
-      }
-    } catch {
-      setError("Gagal membuka galeri. Coba lagi.");
-    }
-  }
-
-  async function saveProfile() {
-    const clean = normalizeUsername(username);
-    const invalidUsername = usernameError(clean);
-
-    if (invalidUsername) {
-      setError(invalidUsername);
-      return;
-    }
-
-    setIsSaving(true);
-    setError(null);
-    setSavedMessage(null);
-
-    try {
-      let finalAvatar = avatarUri;
-
-      if (finalAvatar && !isRemoteImage(finalAvatar)) {
-        finalAvatar = await uploadImage("avatars", finalAvatar);
-      }
-
-      const updated = await updateProfile({
-        username: clean,
-        avatar_url: finalAvatar,
-      });
-
-      setProfile(updated);
-      setUsername(updated.username);
-      setAvatarUri(updated.avatar_url);
-      setSavedMessage("Profil tersimpan.");
-    } catch (saveError) {
-      setError(errorMessage(saveError, "Gagal menyimpan profil."));
-    } finally {
-      setIsSaving(false);
-    }
   }
 
   async function doSignOut() {
@@ -177,97 +111,50 @@ export default function ProfileScreen() {
       ) : profile ? (
         <View style={styles.content}>
           <View style={styles.header}>
-            <Avatar
-              uri={avatarUri}
-              name={profile.username}
-              size={72}
-            />
+            <Avatar uri={profile.avatar_url} name={displayName} size={72} />
             <View style={styles.identity}>
+              <Text style={styles.displayName}>{displayName}</Text>
               <Text style={styles.username}>@{profile.username}</Text>
               <Text style={styles.email}>{email}</Text>
             </View>
+          </View>
+
+          <View style={styles.badges}>
+            {staffLabel ? (
+              <View style={styles.badge}>
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={13}
+                  color={colors.primary}
+                />
+                <Text style={styles.badgeText}>{staffLabel}</Text>
+              </View>
+            ) : null}
             <View style={styles.badge}>
-              <View style={styles.dot} />
-              <Text style={styles.badgeText}>Masuk</Text>
+              <Ionicons
+                name={profile.is_private ? "lock-closed-outline" : "globe-outline"}
+                size={13}
+                color={colors.primary}
+              />
+              <Text style={styles.badgeText}>
+                {profile.is_private ? "Akun privat" : "Akun publik"}
+              </Text>
             </View>
           </View>
 
           <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Edit profil</Text>
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Ganti avatar"
-              onPress={() => void pickAvatar()}
-              disabled={isSaving}
-              style={({ pressed }) => [
-                styles.avatarRow,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Avatar uri={avatarUri} name={profile.username} size={56} />
-              <View style={styles.avatarText}>
-                <Text style={styles.avatarLabel}>Ganti avatar</Text>
-                <Text style={styles.avatarHint}>
-                  Ketuk untuk memilih dari galeri. Unggah saat menyimpan.
-                </Text>
-              </View>
-              <Ionicons
-                name="image-outline"
-                size={20}
-                color={colors.primary}
-              />
-            </Pressable>
-
-            <Input
-              label="Username"
-              placeholder="mis. monstera_mas"
-              value={username}
-              onChangeText={setUsername}
-              editable={!isSaving}
-              autoCapitalize="none"
-              autoCorrect={false}
-              maxLength={20}
-              hint="3-20 karakter, huruf kecil/angka/garis bawah."
-            />
-
-            {savedMessage ? (
-              <View style={styles.successBox}>
-                <Ionicons
-                  name="checkmark-circle-outline"
-                  size={18}
-                  color={colors.primary}
-                />
-                <Text style={styles.successText}>{savedMessage}</Text>
-              </View>
-            ) : null}
-
-            <Button
-              title="Simpan profil"
-              onPress={() => void saveProfile()}
-              loading={isSaving}
-              disabled={isSaving || !username.trim()}
-              fullWidth
-            />
+            <Text style={styles.cardTitle}>Bio</Text>
+            <Text style={profile.bio ? styles.bio : styles.bioEmpty}>
+              {profile.bio ??
+                "Belum ada bio. Tambahkan lewat Pengaturan akun."}
+            </Text>
           </Card>
 
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Akun</Text>
-            <View style={styles.row}>
-              <Ionicons name="mail-outline" size={18} color={colors.textMuted} />
-              <Text style={styles.rowText}>{email}</Text>
-            </View>
-            <View style={styles.row}>
-              <Ionicons
-                name="shield-checkmark-outline"
-                size={18}
-                color={colors.textMuted}
-              />
-              <Text style={styles.rowText}>
-                Sesi tersimpan dan diperbarui otomatis.
-              </Text>
-            </View>
-          </Card>
+          <Button
+            title="Pengaturan akun"
+            onPress={() => router.push("/settings")}
+            fullWidth
+          />
 
           <Button
             title="Lihat profil publik"
@@ -317,91 +204,56 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  username: {
+  displayName: {
     fontSize: 22,
     fontWeight: "800",
     color: colors.text,
   },
+  username: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
   email: {
     fontSize: 13,
-    color: colors.textMuted,
+    color: colors.textSubtle,
+  },
+  badges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
   },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primary,
-  },
   badgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
     color: colors.primary,
   },
   card: {
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   cardTitle: {
     fontSize: 15,
     fontWeight: "700",
     color: colors.text,
   },
-  avatarRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.background,
-  },
-  avatarText: {
-    flex: 1,
-    gap: 2,
-  },
-  avatarLabel: {
+  bio: {
     fontSize: 14,
-    fontWeight: "700",
-    color: colors.primary,
+    lineHeight: 21,
+    color: colors.text,
   },
-  avatarHint: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: colors.textMuted,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: spacing.sm,
-  },
-  rowText: {
-    flex: 1,
+  bioEmpty: {
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 21,
     color: colors.textMuted,
-  },
-  successBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
-  },
-  successText: {
-    flex: 1,
-    fontSize: 13,
-    color: colors.primary,
   },
   errorBox: {
     flexDirection: "row",

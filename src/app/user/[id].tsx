@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
+import { getMyRole, isStaff as roleIsStaff } from "@/lib/guard";
 import { listPlantsByUser } from "@/services/plants";
 import { listPostsByUser, type PostWithMeta } from "@/services/posts";
 import { getProfile } from "@/services/profiles";
@@ -36,6 +37,7 @@ export default function PublicProfileScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [plants, setPlants] = useState<UserPlant[]>([]);
   const [posts, setPosts] = useState<PostWithMeta[]>([]);
+  const [canSeeContent, setCanSeeContent] = useState(true);
   const [isLoading, setIsLoading] = useState(Boolean(userId));
   const [error, setError] = useState<string | null>(
     userId ? null : "Pengguna tidak ditemukan.",
@@ -53,8 +55,9 @@ export default function PublicProfileScreen() {
       getProfile(userId),
       listPlantsByUser(userId),
       listPostsByUser(userId),
+      getMyRole().catch(() => "user" as const),
     ])
-      .then(([profileData, plantData, postData]) => {
+      .then(([profileData, plantData, postData, viewerRole]) => {
         if (!active) {
           return;
         }
@@ -64,9 +67,15 @@ export default function PublicProfileScreen() {
           return;
         }
 
+        const viewerIsSelf = viewerId === userId;
+        const viewerIsStaff = roleIsStaff(viewerRole);
+
         setProfile(profileData);
         setPlants(plantData);
         setPosts(postData);
+        setCanSeeContent(
+          !profileData.is_private || viewerIsSelf || viewerIsStaff,
+        );
       })
       .catch((loadError: unknown) => {
         if (active) {
@@ -82,7 +91,7 @@ export default function PublicProfileScreen() {
     return () => {
       active = false;
     };
-  }, [userId, reloadKey]);
+  }, [userId, viewerId, reloadKey]);
 
   function retry() {
     setIsLoading(true);
@@ -106,11 +115,16 @@ export default function PublicProfileScreen() {
           <Card style={styles.headerCard}>
             <Avatar
               uri={profile.avatar_url}
-              name={profile.username}
+              name={profile.display_name || profile.username}
               size={72}
             />
             <View style={styles.identity}>
-              <Text style={styles.username}>@{profile.username}</Text>
+              <Text style={styles.displayName}>
+                {profile.display_name || `@${profile.username}`}
+              </Text>
+              {profile.display_name ? (
+                <Text style={styles.username}>@{profile.username}</Text>
+              ) : null}
               <Text style={styles.joined}>
                 Bergabung {formatDate(profile.created_at)}
               </Text>
@@ -125,47 +139,72 @@ export default function PublicProfileScreen() {
             ) : null}
           </Card>
 
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Tanaman</Text>
-              <Text style={styles.sectionCount}>{plants.length}</Text>
-            </View>
+          {profile.bio ? (
+            <Card style={styles.bioCard}>
+              <Text style={styles.bio}>{profile.bio}</Text>
+            </Card>
+          ) : null}
 
-            {plants.length === 0 ? (
-              <Text style={styles.muted}>Belum menambahkan tanaman.</Text>
-            ) : (
-              <View style={styles.list}>
-                {plants.map((plant) => (
-                  <PlantCard
-                    key={plant.id}
-                    plant={plant}
-                    onPress={() => router.push(`/plant/${plant.id}`)}
-                  />
-                ))}
+          {!canSeeContent ? (
+            <Card style={styles.privateCard}>
+              <View style={styles.privateHeader}>
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={18}
+                  color={colors.primary}
+                />
+                <Text style={styles.privateTitle}>Akun privat</Text>
               </View>
-            )}
-          </View>
+              <Text style={styles.privateText}>
+                Tanaman dan posting akun ini hanya terlihat oleh pemiliknya.
+                Fitur mengikuti belum tersedia di Seumula.
+              </Text>
+            </Card>
+          ) : (
+            <>
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>Tanaman</Text>
+                  <Text style={styles.sectionCount}>{plants.length}</Text>
+                </View>
 
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Posting</Text>
-              <Text style={styles.sectionCount}>{posts.length}</Text>
-            </View>
-
-            {posts.length === 0 ? (
-              <Text style={styles.muted}>Belum membuat posting.</Text>
-            ) : (
-              <View style={styles.list}>
-                {posts.map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    onPress={() => router.push(`/post/${post.id}`)}
-                  />
-                ))}
+                {plants.length === 0 ? (
+                  <Text style={styles.muted}>Belum menambahkan tanaman.</Text>
+                ) : (
+                  <View style={styles.list}>
+                    {plants.map((plant) => (
+                      <PlantCard
+                        key={plant.id}
+                        plant={plant}
+                        onPress={() => router.push(`/plant/${plant.id}`)}
+                      />
+                    ))}
+                  </View>
+                )}
               </View>
-            )}
-          </View>
+
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>Posting</Text>
+                  <Text style={styles.sectionCount}>{posts.length}</Text>
+                </View>
+
+                {posts.length === 0 ? (
+                  <Text style={styles.muted}>Belum membuat posting.</Text>
+                ) : (
+                  <View style={styles.list}>
+                    {posts.map((post) => (
+                      <PostCard
+                        key={post.id}
+                        post={post}
+                        onPress={() => router.push(`/post/${post.id}`)}
+                      />
+                    ))}
+                  </View>
+                )}
+              </View>
+            </>
+          )}
 
           {error ? (
             <View style={styles.errorBox}>
@@ -205,13 +244,46 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  username: {
+  displayName: {
     fontSize: 22,
     fontWeight: "800",
     color: colors.text,
   },
+  username: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textMuted,
+  },
   joined: {
     fontSize: 13,
+    color: colors.textMuted,
+  },
+  bioCard: {
+    gap: spacing.xs,
+  },
+  bio: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: colors.text,
+  },
+  privateCard: {
+    gap: spacing.sm,
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primarySoft,
+  },
+  privateHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  privateTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: colors.primary,
+  },
+  privateText: {
+    fontSize: 13,
+    lineHeight: 20,
     color: colors.textMuted,
   },
   section: {

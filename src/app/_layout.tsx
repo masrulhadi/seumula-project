@@ -65,11 +65,16 @@ export default function RootLayout() {
             <Stack.Screen name="post/[id]" />
             <Stack.Screen name="catalog/[id]" />
             <Stack.Screen name="user/[id]" />
+            <Stack.Screen name="settings" />
           </Stack.Protected>
 
           <Stack.Protected guard={!session}>
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
+
+          {/* Tautan reset dari email membawa sesi pemulihan. Layar ini harus
+              tetap bisa dibuka baik sebelum maupun sesudah sesi aktif. */}
+          <Stack.Screen name="reset-password" />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>

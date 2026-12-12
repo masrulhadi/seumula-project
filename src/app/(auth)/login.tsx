@@ -73,6 +73,10 @@ export default function LoginScreen() {
           onSubmitEditing={() => void handleSubmit()}
         />
 
+        <Link href="/forgot-password" style={styles.forgot}>
+          Lupa kata sandi?
+        </Link>
+
         {error ? (
           <View style={styles.errorBox}>
             <Ionicons
@@ -141,6 +145,13 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: spacing.lg,
+  },
+  forgot: {
+    alignSelf: "flex-end",
+    marginTop: -spacing.sm,
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.primary,
   },
   errorBox: {
     flexDirection: "row",

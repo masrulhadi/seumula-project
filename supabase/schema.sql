@@ -373,6 +373,31 @@ revoke all on function public.is_moderator() from public;
 grant execute on function public.is_admin() to authenticated;
 grant execute on function public.is_moderator() to authenticated;
 
+-- Apakah konten milik `owner_id` boleh dilihat oleh pengguna saat ini?
+-- Pemilik sendiri dan staf selalu boleh; akun privat hanya memperlihatkan
+-- kontennya kepada pengguna lain setelah fitur Follow tersedia (spesifikasi
+-- 4.1), jadi untuk sekarang konten mereka disembunyikan. Dibuat `security
+-- definer` agar policy tidak rekursif membaca `profiles`.
+create or replace function public.can_view_profile_content(owner_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select owner_id = (select auth.uid())
+      or public.is_moderator()
+      or exists (
+        select 1
+        from public.profiles
+        where id = owner_id
+          and not is_private
+      );
+$$;
+
+revoke all on function public.can_view_profile_content(uuid) from public;
+grant execute on function public.can_view_profile_content(uuid) to authenticated;
+
 -- Peran hanya boleh diubah admin. Pengguna biasa tetap bisa mengubah kolom
 -- profil lain (username, bio, avatar, privasi) lewat policy `profiles_update_own`.
 create or replace function public.protect_profile_role()
@@ -607,11 +632,12 @@ drop policy if exists "catalog_select_anon" on public.plant_catalog;
 create policy "catalog_select_anon" on public.plant_catalog
   for select to anon using (true);
 
--- user_plants: semua boleh melihat (untuk profil publik dan kartu di posting);
--- hanya pemilik boleh tambah / ubah / hapus.
+-- user_plants: semua boleh melihat tanaman akun publik (untuk profil publik
+-- dan kartu di posting); konten akun privat hanya untuk pemilik/staf. Hanya
+-- pemilik boleh tambah / ubah / hapus.
 drop policy if exists "plants_select" on public.user_plants;
 create policy "plants_select" on public.user_plants
-  for select to authenticated using (true);
+  for select to authenticated using (public.can_view_profile_content(user_id));
 drop policy if exists "plants_insert_own" on public.user_plants;
 create policy "plants_insert_own" on public.user_plants
   for insert to authenticated with check (user_id = (select auth.uid()));
@@ -640,10 +666,11 @@ create policy "logs_own" on public.care_logs
   with check (exists (select 1 from public.user_plants p
                       where p.id = user_plant_id and p.user_id = (select auth.uid())));
 
--- community_posts: semua boleh melihat; hanya penulis boleh tambah / ubah / hapus.
+-- community_posts: semua boleh melihat postingan akun publik; konten akun
+-- privat hanya untuk pemilik/staf. Hanya penulis boleh tambah / ubah / hapus.
 drop policy if exists "posts_select" on public.community_posts;
 create policy "posts_select" on public.community_posts
-  for select to authenticated using (true);
+  for select to authenticated using (public.can_view_profile_content(user_id));
 drop policy if exists "posts_insert_own" on public.community_posts;
 create policy "posts_insert_own" on public.community_posts
   for insert to authenticated with check (user_id = (select auth.uid()));
@@ -703,11 +730,16 @@ drop policy if exists "categories_delete_admin" on public.post_categories;
 create policy "categories_delete_admin" on public.post_categories
   for delete to authenticated using (public.is_admin());
 
--- post_images: semua boleh melihat; hanya pemilik posting (atau moderator)
+-- post_images: foto mengikuti visibilitas posting induknya (posting akun
+-- privat tidak boleh membocorkan foto). Hanya pemilik posting (atau moderator)
 -- yang boleh menambah, mengubah, dan menghapus fotonya.
 drop policy if exists "post_images_select" on public.post_images;
 create policy "post_images_select" on public.post_images
-  for select to authenticated using (true);
+  for select to authenticated
+  using (exists (
+    select 1 from public.community_posts p
+    where p.id = post_id
+  ));
 drop policy if exists "post_images_insert_own" on public.post_images;
 create policy "post_images_insert_own" on public.post_images
   for insert to authenticated

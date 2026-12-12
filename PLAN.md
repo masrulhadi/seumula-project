@@ -80,13 +80,17 @@ anon/user tidak bisa menulis tabel baru; `npm run verify` hijau di Windows.
 
 ### Modul 1 — Auth, Profil, Privasi, Peran (Anggota 1)
 
-- [ ] `/forgot-password` dan `/reset-password` (Supabase `resetPasswordForEmail`
-      + deep link `seumula://`). **Wajib diisi di Supabase Dashboard:
-      Redirect URL.**
-- [ ] `/settings`: bio, nama tampilan, avatar, toggle **akun privat**.
-- [ ] RLS membaca `is_private`: konten pemilik privat tidak dikembalikan ke
-      pengguna lain.
-- [ ] Perbarui D8 (metadata auth best-effort).
+- [x] `/forgot-password` dan `/reset-password` (Supabase `resetPasswordForEmail`
+      + deep link `seumula://`, flow implicit; token/kode dari email ditukar
+      menjadi sesi pemulihan). **Wajib diisi di Supabase Dashboard:
+      Redirect URL** (`seumula://reset-password` dan URL web
+      `/reset-password`).
+- [x] `/settings`: bio, nama tampilan, avatar, toggle **akun privat**.
+- [x] RLS membaca `is_private`: tanaman, posting, dan foto posting akun privat
+      tidak dikembalikan ke pengguna lain (helper
+      `can_view_profile_content(owner_id)`); moderator/admin tetap bisa
+      meninjau.
+- [x] Perbarui D8 (metadata auth best-effort).
 
 **Uji:** email reset sampai atur ulang; gambar profil tersimpan; akun privat
 tidak terlihat di `/user/[id]` akun lain.

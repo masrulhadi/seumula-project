@@ -127,17 +127,21 @@ erDiagram
    melihat laporannya; moderator/admin melihat semua.
 7. **Soft delete belum dipakai.** Kolom `deleted_at` ditambahkan saat audit
    moderasi membutuhkannya; MVP menghapus konten secara langsung.
-8. **Akun privat**: kolom `is_private` sudah ada. Policy yang menyembunyikan
-   konten akun privat dari pengguna lain dikerjakan di Modul 1 bersama UI
-   Pengaturan.
+8. **Akun privat**: `profiles.is_private` diterapkan lewat helper
+   `can_view_profile_content(owner_id)`. Pemilik dan staf selalu melihat;
+   pengguna lain hanya melihat tanaman/posting akun publik. Profil (username,
+   avatar, bio) tetap terlihat. Foto posting ikut tersembunyi karena policy
+   `post_images` memeriksa visibilitas posting induknya.
 
 ## RLS ringkas
 
 | Tabel | Select | Insert | Update | Delete |
 | --- | --- | --- | --- | --- |
 | `profiles` | semua login | trigger auth | diri sendiri; admin semua | - |
+| `user_plants` | konten akun publik; pemilik/staf | pemilik | pemilik | pemilik |
+| `community_posts` | konten akun publik; pemilik/staf | penulis | penulis; moderator | penulis; moderator |
 | `post_categories` | semua login | admin | admin | admin |
-| `post_images` | semua login | pemilik posting / moderator | pemilik posting / moderator | pemilik posting / moderator |
+| `post_images` | mengikuti visibilitas posting | pemilik posting / moderator | pemilik posting / moderator | pemilik posting / moderator |
 | `tags` | semua login | semua login | admin | admin |
 | `post_tags` | semua login | pemilik posting / moderator | - | pemilik posting / moderator |
 | `notifications` | penerima | trigger security definer | penerima | penerima |

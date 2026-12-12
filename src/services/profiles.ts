@@ -43,6 +43,9 @@ export async function getMyProfile(): Promise<Profile> {
 export async function updateProfile(input: {
   username?: string;
   avatar_url?: string | null;
+  display_name?: string | null;
+  bio?: string | null;
+  is_private?: boolean;
 }): Promise<Profile> {
   const userId = await currentUserId();
   const patch: TableUpdate<"profiles"> = {};
@@ -53,6 +56,20 @@ export async function updateProfile(input: {
 
   if (input.avatar_url !== undefined) {
     patch.avatar_url = input.avatar_url;
+  }
+
+  if (input.display_name !== undefined) {
+    const displayName = input.display_name?.trim() ?? "";
+    patch.display_name = displayName.length > 0 ? displayName : null;
+  }
+
+  if (input.bio !== undefined) {
+    const bio = input.bio?.trim() ?? "";
+    patch.bio = bio.length > 0 ? bio : null;
+  }
+
+  if (input.is_private !== undefined) {
+    patch.is_private = input.is_private;
   }
 
   if (Object.keys(patch).length === 0) {
@@ -71,8 +88,15 @@ export async function updateProfile(input: {
       throw new Error("Username sudah dipakai. Pilih yang lain.");
     }
     if (error.code === "23514") {
+      const message = error.message.toLowerCase();
+      if (message.includes("bio_length")) {
+        throw new Error("Bio maksimal 300 karakter.");
+      }
+      if (message.includes("display_name_length")) {
+        throw new Error("Nama tampilan 1-60 karakter.");
+      }
       throw new Error(
-        "Username 3–20 karakter, hanya huruf kecil, angka, dan garis bawah.",
+        "Username 3-20 karakter, hanya huruf kecil, angka, dan garis bawah.",
       );
     }
     throw new Error("Gagal menyimpan profil. Coba lagi.");

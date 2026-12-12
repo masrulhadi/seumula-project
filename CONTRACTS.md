@@ -40,8 +40,8 @@ Status: ✅ ada · 🆕 perlu dibuat · 🔧 perlu diubah.
 | Rute | Layar | Pemilik | Status |
 | --- | --- | --- | --- |
 | `/(auth)/login`, `/(auth)/register` | Login, Registrasi | 1 | ✅ |
-| `/(auth)/forgot-password` | Lupa kata sandi | 1 | 🆕 |
-| `/(auth)/reset-password` | Atur ulang kata sandi | 1 | 🆕 |
+| `/(auth)/forgot-password` | Lupa kata sandi | 1 | ✅ |
+| `/reset-password` | Atur ulang kata sandi (root, tetap terbuka saat sesi pemulihan aktif) | 1 | ✅ |
 | `/` (tab Beranda) | Aktivitas: pengingat + linimasa terbaru | 4 (linimasa: 2) | 🔧 |
 | `/community` | Feed + tab Cerita/Pertanyaan/Postingan | 2 | 🔧 |
 | `/post/new` | Buat posting (banyak foto + kategori) | 2 | 🔧 |
@@ -58,7 +58,7 @@ Status: ✅ ada · 🆕 perlu dibuat · 🔧 perlu diubah.
 | `/reminder/new`, `/reminder/[id]` | Atur/ubah pengingat | 4 | 🆕 |
 | `/encyclopedia`, `/catalog/[id]` | Daftar dan detail katalog | 5 | ✅ |
 | `/profile`, `/user/[id]` | Profil sendiri, profil publik | 5 | ✅ |
-| `/settings` | Bio, nama, avatar, privasi, notifikasi | 1 | 🆕 |
+| `/settings` | Bio, nama, avatar, privasi, notifikasi | 1 | ✅ |
 | `/(admin)` → `/admin`, `/admin/categories`, `/admin/encyclopedia`, `/admin/reports`, `/admin/users` | Panel admin | 5 | 🆕 |
 
 Navigasi antar fitur memakai rute di atas, misalnya `router.push('/post/' + id)`
@@ -85,8 +85,9 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 | `<PlantCard plant onPress />` di `components/plant/` | 1 | 1, 5 (profil publik) |
 | `<PlantJournal plantId />` di `components/journal/` | 4 | 1 (disematkan di `/plant/[id]`) |
 | `signOut()` di `stores/auth.ts` | 1 | 5 (tombol di profil) |
+| `requestPasswordReset(email, redirectTo)` / `updatePassword(password)` di `services/auth.ts` | 1 | 1 (`/forgot-password`, `/reset-password`) |
 | `getMyRole()` / `<AdminGuard />` di `lib/guard.tsx` | 1 | 5 (panel admin) |
-| `is_admin()` / `is_moderator()` (SQL) di `supabase/schema.sql` | 1 | RLS semua modul, panel admin |
+| `is_admin()` / `is_moderator()` / `can_view_profile_content(owner_id)` (SQL) di `supabase/schema.sql` | 1 | RLS semua modul, panel admin, privasi akun |
 | `<ContentBadge type />` di `components/ui/` | 1 | 2, 3, 5 (bedakan Posting/Cerita/Pertanyaan/Ensiklopedia) |
 
 ## 5. Nilai tetap (harus sama dengan `schema.sql`)
