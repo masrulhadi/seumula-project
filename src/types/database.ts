@@ -54,6 +54,12 @@ export type Database = {
           pet_safe: boolean;
           care_guide: string | null;
           image_url: string | null;
+          family: string | null;
+          origin: string | null;
+          description: string | null;
+          soil_mix: string | null;
+          propagation: string | null;
+          common_issues: string | null;
           created_at: string;
         };
         Insert: {
@@ -67,6 +73,12 @@ export type Database = {
           pet_safe?: boolean;
           care_guide?: string | null;
           image_url?: string | null;
+          family?: string | null;
+          origin?: string | null;
+          description?: string | null;
+          soil_mix?: string | null;
+          propagation?: string | null;
+          common_issues?: string | null;
           created_at?: string;
         };
         Update: {
@@ -80,6 +92,12 @@ export type Database = {
           pet_safe?: boolean;
           care_guide?: string | null;
           image_url?: string | null;
+          family?: string | null;
+          origin?: string | null;
+          description?: string | null;
+          soil_mix?: string | null;
+          propagation?: string | null;
+          common_issues?: string | null;
           created_at?: string;
         };
         Relationships: [];
