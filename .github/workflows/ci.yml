@@ -37,6 +37,21 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
 
+  # Export web harus tetap bisa dibuat. Tanpa job ini, regresi pada
+  # `npm run build:web` baru ketahuan saat deploy Vercel.
+  build-web:
+    name: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:web
+
   # Windows memakai line ending dan path yang berbeda. Job ini memastikan
   # anggota tim yang memakai Windows tidak menemukan masalah baru di PR.
   windows-checks:

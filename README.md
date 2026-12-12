@@ -448,6 +448,7 @@ belum jadi job CI, jadi jalankan `npm run verify` sendiri sebelum PR.
 │   └── types/database.ts     # tipe tabel
 ├── supabase/
 │   ├── schema.sql            # sumber kebenaran skema + RLS + storage
+│   ├── migrations/           # migrasi inkremental untuk database live
 │   ├── seed.sql              # data katalog awal
 │   └── demo/                 # seed data demo (akun & konten contoh)
 ├── scripts/setup.mjs         # setup env lintas OS

@@ -116,7 +116,8 @@ Pemilik mengisi tanpa mengubah tanda tangan fungsi. Fungsi baru ditandai 🆕.
 - **Notifikasi:** notifikasi lokal dibungkus dengan `Platform.OS !== 'web'`; notifikasi in-app jalan di semua platform.
 - **Env:** `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` di `.env.local` (tidak di-commit), nama variabel saja di `.env.example`. Setup memakai `npm run setup` agar jalan di Windows juga.
 - **Lintas OS:** tim memakai Windows dan Linux/macOS. Jangan menambah perintah shell khusus OS (`cp`, `rm`, `export`, `chmod`) ke `package.json`; buat Node script di `scripts/`. Line ending LF diatur `.gitattributes`, jangan normalisasi manual. Path di kode selalu memakai `/` atau alias `@/…`.
-- **CI:** `lint` + `typecheck` di Ubuntu dan `windows-checks` (lint + typecheck) di Windows. Semua wajib hijau sebelum merge.
+- **CI:** `lint` + `typecheck` + `build-web` di Ubuntu dan `windows-checks` (lint + typecheck) di Windows. Semua wajib hijau sebelum merge.
+- **Perubahan skema:** tulis di `supabase/schema.sql` (idempoten, sumber kebenaran) **dan** sebagai file migrasi di `supabase/migrations/YYYYMMDDHHMMSS_nama.sql` untuk database live. Jalankan ke project dengan `npx supabase db push --linked --yes`, lalu verifikasi.
 
 ## 7. Status fondasi
 
