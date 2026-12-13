@@ -45,6 +45,12 @@ const HUMIDITY_SHORT: Record<string, string> = {
   tinggi: "Tinggi",
 };
 
+const GENERAL_TIPS = [
+  "Gunakan pot berlubang dan media yang cepat mengalirkan air agar akar tidak busuk.",
+  "Siram pagi hari supaya daun sempat kering sebelum malam.",
+  "Bersihkan debu di daun secara berkala agar fotosintesis tetap optimal.",
+];
+
 type SectionHeaderProps = {
   icon: IconName;
   title: string;
@@ -77,6 +83,17 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
         <Text style={styles.infoLabel}>{label}</Text>
         <Text style={styles.infoValue}>{value}</Text>
       </View>
+    </View>
+  );
+}
+
+function ChecklistItem({ text }: { text: string }) {
+  return (
+    <View style={styles.checkRow}>
+      <View style={styles.checkIcon}>
+        <Ionicons name="checkmark" size={12} color={colors.white} />
+      </View>
+      <Text style={styles.checkText}>{text}</Text>
     </View>
   );
 }
@@ -197,6 +214,26 @@ export default function CatalogDetailScreen() {
       ]
     : [];
 
+  const lightText = item?.light_requirement
+    ? LIGHT_SHORT[item.light_requirement] ?? item.light_requirement
+    : "cukup";
+  const humidityText = item?.humidity_level
+    ? HUMIDITY_SHORT[item.humidity_level] ?? item.humidity_level
+    : "sedang";
+
+  const routine = item
+    ? [
+        `Siram sekitar setiap ${item.water_frequency_days} hari; cek dulu kelembapan media sebelum menyiram.`,
+        `Beri pupuk setiap ${item.fertilizer_frequency_days} hari pada masa pertumbuhan.`,
+        `Tempatkan di area dengan cahaya ${lightText.toLowerCase()}.`,
+        `Jaga kelembapan udara pada tingkat ${humidityText.toLowerCase()}.`,
+      ]
+    : [];
+
+  const metaLine = item
+    ? [item.family, item.origin].filter(Boolean).join(" · ")
+    : "";
+
   return (
     <Screen edges={["top", "bottom"]}>
       <TopBar
@@ -210,9 +247,7 @@ export default function CatalogDetailScreen() {
       ) : error && !item ? (
         <ErrorView
           message={error}
-          onRetry={
-            catalogId ? retry : () => router.replace("/encyclopedia")
-          }
+          onRetry={catalogId ? retry : () => router.replace("/encyclopedia")}
         />
       ) : item ? (
         <View style={styles.content}>
@@ -258,6 +293,11 @@ export default function CatalogDetailScreen() {
             {item.scientific_name ? (
               <Text style={styles.scientific}>{item.scientific_name}</Text>
             ) : null}
+            {metaLine ? <Text style={styles.metaLine}>{metaLine}</Text> : null}
+          </View>
+
+          <View style={styles.blockHeader}>
+            <Text style={styles.blockTitle}>Perawatan sekilas</Text>
           </View>
 
           <View style={styles.statGrid}>
@@ -270,15 +310,34 @@ export default function CatalogDetailScreen() {
             ))}
           </View>
 
-          {item.description || item.family || item.origin ? (
+          {routine.length > 0 ? (
+            <Card style={styles.card}>
+              <SectionHeader
+                icon="calendar-outline"
+                title="Rutinitas yang disarankan"
+              />
+              <View style={styles.checkList}>
+                {routine.map((text) => (
+                  <ChecklistItem key={text} text={text} />
+                ))}
+              </View>
+            </Card>
+          ) : null}
+
+          {item.description ? (
             <Card style={styles.card}>
               <SectionHeader
                 icon="information-circle-outline"
                 title="Tentang tanaman"
               />
-              {item.description ? (
-                <Text style={styles.paragraph}>{item.description}</Text>
-              ) : null}
+              <Text style={styles.paragraph}>{item.description}</Text>
+            </Card>
+          ) : item.family || item.origin ? (
+            <Card style={styles.card}>
+              <SectionHeader
+                icon="information-circle-outline"
+                title="Tentang tanaman"
+              />
               {item.family ? (
                 <InfoRow
                   icon="leaf-outline"
@@ -327,9 +386,13 @@ export default function CatalogDetailScreen() {
           ) : null}
 
           {item.common_issues ? (
-            <Card style={styles.card}>
+            <Card style={[styles.card, styles.issueCard]}>
               <SectionHeader icon="bug-outline" title="Masalah umum" />
-              <Text style={styles.paragraph}>{item.common_issues}</Text>
+              <Text style={styles.issueText}>{item.common_issues}</Text>
+              <Text style={styles.issueHint}>
+                Periksa rutin daun bagian bawah dan permukaan media agar masalah
+                cepat terdeteksi.
+              </Text>
             </Card>
           ) : null}
 
@@ -347,6 +410,15 @@ export default function CatalogDetailScreen() {
               Panduan bersifat umum, bukan diagnosis. Sumber: ASPCA Toxic and
               Non-Toxic Plants.
             </Text>
+          </Card>
+
+          <Card style={styles.card}>
+            <SectionHeader icon="bulb-outline" title="Tips umum" />
+            <View style={styles.checkList}>
+              {GENERAL_TIPS.map((text) => (
+                <ChecklistItem key={text} text={text} />
+              ))}
+            </View>
           </Card>
 
           {related.length > 0 ? (
@@ -375,11 +447,17 @@ export default function CatalogDetailScreen() {
             </View>
           ) : null}
 
-          <Button
-            title="Tambahkan ke Kebun Saya"
-            onPress={() => router.push(`/plant/new?catalog_id=${item.id}`)}
-            fullWidth
-          />
+          <View style={styles.cta}>
+            <Button
+              title="Tambahkan ke Kebun Saya"
+              onPress={() => router.push(`/plant/new?catalog_id=${item.id}`)}
+              fullWidth
+            />
+            <Text style={styles.ctaHint}>
+              Kamu akan mengisi nama panggilan, lokasi, dan foto di langkah
+              berikutnya.
+            </Text>
+          </View>
         </View>
       ) : null}
     </Screen>
@@ -456,6 +534,20 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     color: colors.textMuted,
   },
+  metaLine: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textSubtle,
+  },
+  blockHeader: {
+    marginTop: spacing.xs,
+  },
+  blockTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+    color: colors.text,
+  },
   statGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -505,6 +597,29 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: colors.textMuted,
   },
+  checkList: {
+    gap: spacing.sm,
+  },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+  },
+  checkIcon: {
+    width: 18,
+    height: 18,
+    marginTop: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+  },
+  checkText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 20,
+    color: colors.text,
+  },
   infoRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -533,6 +648,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: colors.text,
+  },
+  issueCard: {
+    backgroundColor: colors.warningSoft,
+    borderColor: "transparent",
+  },
+  issueText: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: colors.warning,
+  },
+  issueHint: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textMuted,
   },
   sourceText: {
     fontSize: 11,
@@ -564,5 +693,14 @@ const styles = StyleSheet.create({
   relatedCard: {
     flexBasis: "auto",
     width: "100%",
+  },
+  cta: {
+    gap: spacing.sm,
+  },
+  ctaHint: {
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: "center",
+    color: colors.textMuted,
   },
 });
