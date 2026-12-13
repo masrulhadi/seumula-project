@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   },
   art: {
     width: "100%",
-    height: 128,
+    aspectRatio: 4 / 3,
     borderRadius: radius.md,
   },
   petBadge: {
