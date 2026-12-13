@@ -22,13 +22,21 @@ import { errorMessage } from "@/lib/errors";
 import { listCatalog } from "@/services/catalog";
 import type { PlantCatalog } from "@/types/database";
 
-type FilterValue = "semua" | "aman" | "mudah" | "cahaya";
+type FilterValue =
+  | "semua"
+  | "aman"
+  | "hemat"
+  | "rendah"
+  | "sedang"
+  | "terang";
 
 const FILTERS: ChipOption<FilterValue>[] = [
   { value: "semua", label: "Semua", icon: "apps-outline" },
   { value: "aman", label: "Aman hewan", icon: "paw-outline" },
-  { value: "mudah", label: "Hemat air", icon: "water-outline" },
-  { value: "cahaya", label: "Cahaya rendah", icon: "moon-outline" },
+  { value: "hemat", label: "Hemat air", icon: "water-outline" },
+  { value: "rendah", label: "Cahaya rendah", icon: "moon-outline" },
+  { value: "sedang", label: "Cahaya sedang", icon: "partly-sunny-outline" },
+  { value: "terang", label: "Cahaya terang", icon: "sunny-outline" },
 ];
 
 type HeroStatProps = {
@@ -109,11 +117,16 @@ export default function EncyclopediaScreen() {
         return false;
       }
 
-      if (filter === "mudah" && item.water_frequency_days < 10) {
+      if (filter === "hemat" && item.water_frequency_days < 10) {
         return false;
       }
 
-      if (filter === "cahaya" && item.light_requirement !== "rendah") {
+      if (
+        (filter === "rendah" ||
+          filter === "sedang" ||
+          filter === "terang") &&
+        item.light_requirement !== filter
+      ) {
         return false;
       }
 
@@ -121,8 +134,12 @@ export default function EncyclopediaScreen() {
         return true;
       }
 
-      return [item.common_name, item.scientific_name, item.family, item.origin]
-        .some((value) => value?.toLowerCase().includes(term));
+      return [
+        item.common_name,
+        item.scientific_name,
+        item.family,
+        item.origin,
+      ].some((value) => value?.toLowerCase().includes(term));
     });
   }, [items, query, filter]);
 
@@ -180,6 +197,7 @@ export default function EncyclopediaScreen() {
         <CatalogSearch value={query} onChangeText={setQuery} />
 
         <ChipSelect
+          label="Filter tanaman"
           options={FILTERS}
           value={filter}
           onChange={setFilter}
@@ -267,15 +285,33 @@ export default function EncyclopediaScreen() {
           onAction={isFiltering ? resetFilters : undefined}
         />
       ) : (
-        <View style={styles.list}>
-          {filtered.map((item) => (
-            <CatalogCard
-              key={item.id}
-              item={item}
-              onPress={() => router.push(`/catalog/${item.id}`)}
-            />
-          ))}
-        </View>
+        <>
+          <View style={styles.list}>
+            {filtered.map((item) => (
+              <CatalogCard
+                key={item.id}
+                item={item}
+                variant="row"
+                onPress={() => router.push(`/catalog/${item.id}`)}
+              />
+            ))}
+          </View>
+
+          <View style={styles.noteCard}>
+            <View style={styles.noteIcon}>
+              <Ionicons
+                name="book-outline"
+                size={16}
+                color={colors.primary}
+              />
+            </View>
+            <Text style={styles.noteText}>
+              Ensiklopedia ini berisi referensi perawatan umum, bukan diagnosis.
+              Status keamanan hewan mengikuti daftar ASPCA. Data dikelola
+              admin, jadi selalu periksa kondisi tanamanmu sendiri.
+            </Text>
+          </View>
+        </>
       )}
     </Screen>
   );
@@ -443,9 +479,29 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   list: {
-    flexDirection: "row",
-    flexWrap: "wrap",
     gap: spacing.md,
-    paddingBottom: spacing.xl,
+  },
+  noteCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.md,
+    marginTop: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceMuted,
+  },
+  noteIcon: {
+    width: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+  },
+  noteText: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textMuted,
   },
 });

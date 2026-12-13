@@ -13,10 +13,17 @@ import type { PlantCatalog } from "@/types/database";
 
 import { CatalogArtwork } from "./CatalogArtwork";
 
+type CatalogCardVariant = "grid" | "row";
+
 type CatalogCardProps = {
   item: PlantCatalog;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
+  /**
+   * `grid` = kartu potret ringkas (rel & tanaman serupa).
+   * `row`  = kartu lebar dengan lebih banyak informasi (daftar utama).
+   */
+  variant?: CatalogCardVariant;
 };
 
 const LIGHT_SHORT: Record<string, string> = {
@@ -31,13 +38,102 @@ const LIGHT_ICONS: Record<string, IconName> = {
   terang: "sunny-outline",
 };
 
-export function CatalogCard({ item, onPress, style }: CatalogCardProps) {
+type MetaProps = {
+  icon: IconName;
+  text: string;
+  tone?: "muted" | "safe" | "warning";
+};
+
+function Meta({ icon, text, tone = "muted" }: MetaProps) {
+  const color =
+    tone === "safe"
+      ? colors.primary
+      : tone === "warning"
+        ? colors.warning
+        : colors.textMuted;
+
+  return (
+    <View style={styles.metaItem}>
+      <Ionicons name={icon} size={12} color={color} />
+      <Text style={[styles.metaText, { color }]}>{text}</Text>
+    </View>
+  );
+}
+
+export function CatalogCard({
+  item,
+  onPress,
+  style,
+  variant = "grid",
+}: CatalogCardProps) {
   const lightLabel = item.light_requirement
     ? LIGHT_SHORT[item.light_requirement] ?? item.light_requirement
     : null;
   const lightIcon = item.light_requirement
     ? LIGHT_ICONS[item.light_requirement] ?? "sunny-outline"
     : null;
+  const family = item.family?.trim();
+
+  if (variant === "row") {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Buka katalog ${item.common_name}`}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.rowCard,
+          pressed && styles.pressed,
+          style,
+        ]}
+      >
+        <CatalogArtwork
+          item={item}
+          style={styles.rowArt}
+          iconSize={44}
+          showLightBadge={false}
+        />
+
+        <View style={styles.rowBody}>
+          <Text style={styles.rowName} numberOfLines={1}>
+            {item.common_name}
+          </Text>
+          {item.scientific_name ? (
+            <Text style={styles.rowScientific} numberOfLines={1}>
+              {item.scientific_name}
+            </Text>
+          ) : null}
+          {family ? (
+            <Text style={styles.rowFamily} numberOfLines={1}>
+              {family}
+            </Text>
+          ) : null}
+
+          <View style={styles.rowMeta}>
+            {lightLabel && lightIcon ? (
+              <Meta icon={lightIcon} text={lightLabel} />
+            ) : null}
+            <Meta
+              icon="water-outline"
+              text={`${item.water_frequency_days} hari`}
+            />
+            <Meta
+              icon={item.pet_safe ? "paw-outline" : "warning-outline"}
+              text={item.pet_safe ? "Aman hewan" : "Hati-hati hewan"}
+              tone={item.pet_safe ? "safe" : "warning"}
+            />
+          </View>
+        </View>
+
+        <View style={styles.rowChevron}>
+          <Ionicons
+            name="chevron-forward"
+            size={16}
+            color={colors.textSubtle}
+          />
+        </View>
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable
@@ -79,21 +175,9 @@ export function CatalogCard({ item, onPress, style }: CatalogCardProps) {
 
         <View style={styles.meta}>
           {lightLabel && lightIcon ? (
-            <View style={styles.metaItem}>
-              <Ionicons name={lightIcon} size={12} color={colors.textMuted} />
-              <Text style={styles.metaText}>{lightLabel}</Text>
-            </View>
+            <Meta icon={lightIcon} text={lightLabel} />
           ) : null}
-          <View style={styles.metaItem}>
-            <Ionicons
-              name="water-outline"
-              size={12}
-              color={colors.textMuted}
-            />
-            <Text style={styles.metaText}>
-              {item.water_frequency_days} hari
-            </Text>
-          </View>
+          <Meta icon="water-outline" text={`${item.water_frequency_days} hari`} />
         </View>
       </View>
     </Pressable>
@@ -101,6 +185,7 @@ export function CatalogCard({ item, onPress, style }: CatalogCardProps) {
 }
 
 const styles = StyleSheet.create({
+  // ---------- Varian grid (potret) ----------
   card: {
     flexBasis: "47%",
     overflow: "hidden",
@@ -171,5 +256,60 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     color: colors.textMuted,
+  },
+
+  // ---------- Varian baris (daftar utama) ----------
+  rowCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  rowArt: {
+    width: 92,
+    height: 92,
+    borderRadius: radius.md,
+  },
+  rowBody: {
+    flex: 1,
+    gap: 2,
+  },
+  rowName: {
+    fontSize: 17,
+    lineHeight: 21,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+    color: colors.text,
+  },
+  rowScientific: {
+    fontSize: 12,
+    fontStyle: "italic",
+    color: colors.textMuted,
+  },
+  rowFamily: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+    textTransform: "uppercase",
+    color: colors.textSubtle,
+  },
+  rowMeta: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: spacing.md,
+    marginTop: spacing.xs,
+  },
+  rowChevron: {
+    width: 30,
+    height: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
   },
 });
