@@ -15,26 +15,41 @@ const LOCATION_LABEL: Record<string, string> = {
   teduh: "Teduh",
 };
 
+const ADDED_FORMAT = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+});
+
+/**
+ * Satu baris tanaman di daftar kebun: foto, nama panggilan, spesies, dan
+ * lokasi perawatan. Dipakai juga oleh profil publik (lihat `CONTRACTS.md`).
+ */
 export function PlantCard({ plant, onPress }: PlantCardProps) {
+  const isBright = plant.location_type === "terang";
+  const addedLabel = ADDED_FORMAT.format(new Date(plant.created_at));
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Buka tanaman ${plant.nickname}`}
+      accessibilityHint="Membuka detail dan jadwal perawatan tanaman"
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      {plant.photo_url ? (
-        <Image
-          source={{ uri: plant.photo_url }}
-          style={styles.photo}
-          contentFit="cover"
-          transition={150}
-        />
-      ) : (
-        <View style={[styles.photo, styles.photoFallback]}>
-          <Ionicons name="leaf-outline" size={30} color={colors.primary} />
-        </View>
-      )}
+      <View style={styles.thumb}>
+        {plant.photo_url ? (
+          <Image
+            source={{ uri: plant.photo_url }}
+            style={styles.photo}
+            contentFit="cover"
+            transition={150}
+          />
+        ) : (
+          <View style={[styles.photo, styles.photoFallback]}>
+            <Ionicons name="leaf-outline" size={28} color={colors.primary} />
+          </View>
+        )}
+      </View>
 
       <View style={styles.body}>
         <Text style={styles.nickname} numberOfLines={1}>
@@ -45,16 +60,24 @@ export function PlantCard({ plant, onPress }: PlantCardProps) {
             {plant.species_name}
           </Text>
         ) : null}
-        {plant.location_type ? (
-          <Badge
-            label={LOCATION_LABEL[plant.location_type] ?? plant.location_type}
-            tone="neutral"
-            icon={plant.location_type === "terang" ? "sunny-outline" : "moon-outline"}
-          />
-        ) : null}
+
+        <View style={styles.meta}>
+          {plant.location_type ? (
+            <Badge
+              label={LOCATION_LABEL[plant.location_type] ?? plant.location_type}
+              tone={isBright ? "warning" : "neutral"}
+              icon={isBright ? "sunny-outline" : "moon-outline"}
+            />
+          ) : null}
+          <Text style={styles.added} numberOfLines={1}>
+            Ditambah {addedLabel}
+          </Text>
+        </View>
       </View>
 
-      <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
+      <View style={styles.chevron}>
+        <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+      </View>
     </Pressable>
   );
 }
@@ -71,13 +94,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.86,
+    transform: [{ scale: 0.995 }],
+  },
+  thumb: {
+    borderRadius: radius.md + 4,
+    backgroundColor: colors.surfaceMuted,
   },
   photo: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceMuted,
+    width: 72,
+    height: 72,
+    borderRadius: radius.md + 4,
   },
   photoFallback: {
     alignItems: "center",
@@ -85,16 +112,38 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   nickname: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: "700",
+    letterSpacing: -0.3,
     color: colors.text,
   },
   species: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontStyle: "italic",
     color: colors.textMuted,
+  },
+  meta: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+    marginTop: 2,
+  },
+  added: {
+    flexShrink: 1,
+    fontSize: 11,
+    fontWeight: "600",
+    color: colors.textSubtle,
+  },
+  chevron: {
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
   },
 });
