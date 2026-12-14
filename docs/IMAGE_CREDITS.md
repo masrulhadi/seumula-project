@@ -47,3 +47,33 @@ pada halaman sumber).
 Dokumen ini dibuat otomatis dari metadata Wikimedia Commons. Jika foto
 diganti, ganti berkas di `assets/catalog/`, perbarui baris terkait di sini,
 dan sesuaikan pemetaan di `src/lib/catalogImages.ts`.
+
+## Foto Kebun Demo
+
+Data demo kebun (`user_plants` akun `masrul`) memakai foto dari Wikimedia
+Commons yang disimpan sebagai URL di kolom `photo_url`. Bila foto dihapus,
+aplikasi otomatis memakai foto bawaan `assets/catalog` lewat
+`catalogImage()`.
+
+| Tanaman | Berkas Commons | Pemotret | Lisensi | Sumber |
+| --- | --- | --- | --- | --- |
+| Bunga Reflesia | Rafflesia arnoldii, Sumatra.jpg | LukeTriton | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rafflesia_arnoldii,_Sumatra.jpg) |
+| Melati | Arabian jasmin, Tunisia 2010.jpg | Habib M'henni | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Arabian_jasmin,_Tunisia_2010.jpg) |
+| Monstera | Monstera deliciosa2.jpg | Wikimedia Commons | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Monstera_deliciosa2.jpg) |
+| Mawar | Rosa chinensis.jpg | Sakurai Midori | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rosa_chinensis.jpg) |
+| Lidah Mertua | Snake Plant (Sansevieria trifasciata 'Laurentii').jpg | Mokkie | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Snake_Plant_(Sansevieria_trifasciata_%27Laurentii%27).jpg) |
+| Peace Lily | Peace lily - 1 - cropped.jpg | W.carter | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Peace_lily_-_1_-_cropped.jpg) |
+| Lidah Buaya | Potted Aloe vera plant.jpg | User:Arjun01 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Potted_Aloe_vera_plant.jpg) |
+| Karet Kebo | Ficus elastica leaves 02.JPG | B.navez | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Ficus_elastica_leaves_02.JPG) |
+| Sirih Gading | Money Plant (Epipremnum aureum) 4.jpg | Mokkie | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Money_Plant_(Epipremnum_aureum)_4.jpg) |
+| Anthurium | AnthuriumAndraenum.jpg | Fanghong | CC BY 2.5 | [Commons](https://commons.wikimedia.org/wiki/File:AnthuriumAndraenum.jpg) |
+| Palem Areca | 散尾葵Dypsis lutescens 20210511145013 05.jpg | Ping an Chang | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:%E6%95%A3%E5%B0%BE%E8%91%B5Dypsis_lutescens_20210511145013_05.jpg) |
+| Pakis Boston | Boston Fern (2873392811).png | Homer Edward Price | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Boston_Fern_(2873392811).png) |
+| Calathea | Calathea orbifolia 2.jpg | Fregisseur | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Calathea_orbifolia_2.jpg) |
+| ZZ Plant | Zamioculcas zamiifolia 1.jpg | User:WeFt | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Zamioculcas_zamiifolia_1.jpg) |
+| Tanaman Laba-laba | Spider Plant (Chlorophytum comosum).jpg | Mokkie | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Spider_Plant_(Chlorophytum_comosum).jpg) |
+| Maranta | Maranta leuconeura3.jpg | Kurt Stüber | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Maranta_leuconeura3.jpg) |
+| Philodendron | Philodendron hederaceum hederaceum 0zz.jpg | David J. Stang | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Philodendron_hederaceum_hederaceum_0zz.jpg) |
+| Peperomia | Peperomia obtusifolia 3-OB9.jpg | Jerzy Opioła | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Peperomia_obtusifolia_3-OB9.jpg) |
+| Anggrek Bulan | Phalaenopsis amabilis Orchi 198.jpg | Orchi | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Phalaenopsis_amabilis_Orchi_198.jpg) |
+| Hoya | NKN-2007-06-13 114250 Hoya Carnosa (Yvan Leduc author for Wikipedia).jpg | Yvan Leduc | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:NKN-2007-06-13_114250_Hoya_Carnosa_(Yvan_Leduc_author_for_Wikipedia).jpg) |
