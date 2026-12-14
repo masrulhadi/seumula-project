@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -195,7 +195,7 @@ export default function ResetPasswordScreen() {
 
         <Button
           title="Minta tautan baru"
-          onPress={() => router.replace("/forgot-password")}
+          onPress={() => router.replace("/forgot-password" as Href)}
           fullWidth
         />
         <Button
