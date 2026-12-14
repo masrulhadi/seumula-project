@@ -1,16 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 
 import { GardenSearch } from "@/components/plant/GardenSearch";
-import { PlantCard } from "@/components/plant/PlantCard";
+import { PlantTile } from "@/components/plant/PlantTile";
 import {
   ChipSelect,
   EmptyState,
   ErrorView,
   LoadingView,
   Screen,
+  maxContentWidth,
   useFloatingTabBarSpace,
   colors,
   radius,
@@ -46,6 +53,7 @@ function byName(a: UserPlant, b: UserPlant) {
 export default function GardenScreen() {
   const router = useRouter();
   const tabBarSpace = useFloatingTabBarSpace();
+  const { width: windowWidth } = useWindowDimensions();
   const [plants, setPlants] = useState<UserPlant[]>([]);
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState<LocationFilter>("semua");
@@ -118,6 +126,15 @@ export default function GardenScreen() {
   }, [plants, query, location, sort]);
 
   const isFiltering = query.trim().length > 0 || location !== "semua";
+  const contentWidth = Math.max(
+    0,
+    Math.min(windowWidth, maxContentWidth) - 2 * 20,
+  );
+  const columns = contentWidth >= 520 ? 3 : 2;
+  const tileWidth =
+    contentWidth > 0
+      ? (contentWidth - spacing.md * (columns - 1)) / columns
+      : 0;
 
   function resetFilters() {
     setQuery("");
@@ -209,11 +226,14 @@ export default function GardenScreen() {
           </View>
 
           <View style={styles.resultRow}>
-            <Text style={styles.resultText}>
-              {isFiltering
-                ? `${visiblePlants.length} dari ${plants.length} tanaman`
-                : `${plants.length} tanaman`}
-            </Text>
+            <View style={styles.resultLabel}>
+              <Ionicons name="grid-outline" size={13} color={colors.textSubtle} />
+              <Text style={styles.resultText}>
+                {isFiltering
+                  ? `${visiblePlants.length} dari ${plants.length} tanaman`
+                  : `${plants.length} tanaman`}
+              </Text>
+            </View>
 
             {isFiltering ? (
               <Pressable
@@ -241,11 +261,12 @@ export default function GardenScreen() {
               onAction={resetFilters}
             />
           ) : (
-            <View style={styles.list}>
+            <View style={styles.grid}>
               {visiblePlants.map((plant) => (
-                <PlantCard
+                <PlantTile
                   key={plant.id}
                   plant={plant}
+                  width={tileWidth}
                   onPress={() => router.push(`/plant/${plant.id}`)}
                 />
               ))}
@@ -398,8 +419,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     marginBottom: spacing.md,
   },
-  resultText: {
+  resultLabel: {
     flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  resultText: {
     fontSize: 11,
     fontWeight: "800",
     letterSpacing: 1.2,
@@ -425,6 +451,11 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   list: {
+    gap: spacing.md,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.md,
   },
   tip: {
