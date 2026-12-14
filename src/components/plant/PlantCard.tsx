@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Badge, colors, radius, spacing } from "@/components/ui";
+import { catalogImage } from "@/lib/catalogImages";
 import type { UserPlant } from "@/types/database";
 
 type PlantCardProps = {
@@ -27,6 +28,13 @@ const ADDED_FORMAT = new Intl.DateTimeFormat("id-ID", {
 export function PlantCard({ plant, onPress }: PlantCardProps) {
   const isBright = plant.location_type === "terang";
   const addedLabel = ADDED_FORMAT.format(new Date(plant.created_at));
+  // Sama seperti PlantTile: foto pengguna dulu, lalu foto spesies bawaan.
+  const photoSource = plant.photo_url
+    ? { uri: plant.photo_url }
+    : catalogImage({
+        common_name: plant.nickname,
+        scientific_name: plant.species_name,
+      });
 
   return (
     <Pressable
@@ -37,9 +45,9 @@ export function PlantCard({ plant, onPress }: PlantCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.thumb}>
-        {plant.photo_url ? (
+        {photoSource ? (
           <Image
-            source={{ uri: plant.photo_url }}
+            source={photoSource}
             style={styles.photo}
             contentFit="cover"
             transition={150}

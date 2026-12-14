@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, radius, spacing } from "@/components/ui";
+import { catalogImage } from "@/lib/catalogImages";
 import type { UserPlant } from "@/types/database";
 
 type PlantTileProps = {
@@ -33,6 +34,14 @@ function initialOf(plant: UserPlant) {
 export function PlantTile({ plant, width, onPress }: PlantTileProps) {
   const isBright = plant.location_type === "terang";
   const addedLabel = ADDED_FORMAT.format(new Date(plant.created_at));
+  // Foto pengguna diutamakan; bila belum ada, pakai foto spesies yang sudah
+  // dibundel bersama katalog supaya kartu selalu punya gambar nyata.
+  const photoSource = plant.photo_url
+    ? { uri: plant.photo_url }
+    : catalogImage({
+        common_name: plant.nickname,
+        scientific_name: plant.species_name,
+      });
 
   return (
     <Pressable
@@ -52,9 +61,9 @@ export function PlantTile({ plant, width, onPress }: PlantTileProps) {
           isBright ? styles.mediaBright : styles.mediaShady,
         ]}
       >
-        {plant.photo_url ? (
+        {photoSource ? (
           <Image
-            source={{ uri: plant.photo_url }}
+            source={photoSource}
             style={styles.photo}
             contentFit="cover"
             transition={150}
