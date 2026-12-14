@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Link } from "expo-router";
+import { Link, type Href } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -73,7 +73,7 @@ export default function LoginScreen() {
           onSubmitEditing={() => void handleSubmit()}
         />
 
-        <Link href="/forgot-password" style={styles.forgot}>
+        <Link href={"/forgot-password" as Href} style={styles.forgot}>
           Lupa kata sandi?
         </Link>
 
